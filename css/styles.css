@@ -783,7 +783,7 @@ body[data-pet="biscuit"] .pet-accessory {
 }
 
 body[data-species="Cat"] .pet-accessory {
-  transform: translateY(2.5%);
+  transform: translateY(0%);
 }
 
 /* Match the curled sleeping head pose seamlessly */
@@ -792,10 +792,11 @@ body[data-emotion="sleeping"] .pet-accessory {
 }
 
 body[data-emotion="sleeping"][data-species="Cat"] .pet-accessory {
-  transform: translate(-12%, 30.8%) rotate(-8deg);
+  transform: translate(-9%, 29.5%) rotate(-2deg) scale(0.92);
 }
 
-body[data-emotion="sleeping"][data-pet="peanut"] .pet-accessory {
+body[data-emotion="sleeping"][data-pet="peanut"] .pet-accessory,
+body[data-emotion="sleeping"][data-pet="pepper"] .pet-accessory {
   transform: translate(-11.5%, 35.5%) rotate(-3deg) scale(0.92);
 }
 
@@ -1153,7 +1154,7 @@ body[data-emotion="excited"] .particles { opacity: 1; }
 }
 
 .preview-stage[data-preview-species="Cat"] .preview-accessory {
-  transform: translateY(2.5%);
+  transform: translateY(0%);
 }
 
 .preview-stage[data-preview-emotion="sleeping"] .preview-accessory {
@@ -1161,10 +1162,11 @@ body[data-emotion="excited"] .particles { opacity: 1; }
 }
 
 .preview-stage[data-preview-emotion="sleeping"][data-preview-species="Cat"] .preview-accessory {
-  transform: translate(-12%, 30.8%) rotate(-8deg);
+  transform: translate(-9%, 29.5%) rotate(-2deg) scale(0.92);
 }
 
-.preview-stage[data-preview-emotion="sleeping"][data-preview-pet="peanut"] .preview-accessory {
+.preview-stage[data-preview-emotion="sleeping"][data-preview-pet="peanut"] .preview-accessory,
+.preview-stage[data-preview-emotion="sleeping"][data-preview-pet="pepper"] .preview-accessory {
   transform: translate(-11.5%, 35.5%) rotate(-3deg) scale(0.92);
 }
 
