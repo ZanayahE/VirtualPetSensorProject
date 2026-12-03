@@ -99,8 +99,13 @@ body[data-error="disconnected"] .pet-accessory {
   opacity: 0.72;
 }
 
-body[data-error="disconnected"] .particles {
+body[data-error="disconnected"] .particles,
+body[data-error="disconnected"] .sleep-zs {
   opacity: 0 !important;
+}
+
+body[data-error="disconnected"] .zzz {
+  animation: none !important;
 }
 
 body[data-error="disconnected"] .heart-svg.filled path {
@@ -872,6 +877,71 @@ body[data-emotion="excited"] .pet-shadow {
 @keyframes shadowJump {
   0%, 100% { transform: translateX(-50%) scale(1.06); opacity: 0.28; }
   45% { transform: translateX(-50%) scale(0.68); opacity: 0.14; }
+}
+
+/* Floating Zzzs near the pet's head when sleeping */
+.sleep-zs {
+  position: absolute;
+  left: 46%;
+  top: 46%;
+  pointer-events: none;
+  z-index: 6;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+body[data-emotion="sleeping"] .sleep-zs {
+  opacity: 1;
+}
+
+body[data-emotion="sleeping"][data-species="Cat"] .sleep-zs {
+  left: 48%;
+  top: 40%;
+}
+
+.zzz {
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  color: #dbeafe;
+  -webkit-text-stroke: 2px #2c2233;
+  paint-order: stroke fill;
+  text-shadow: 0 4px 12px rgba(147, 197, 253, 0.55);
+  opacity: 0;
+}
+
+.zzz.z1 {
+  font-size: 1.35rem;
+  animation: zzzFloat 3.3s ease-in-out infinite;
+}
+
+.zzz.z2 {
+  font-size: 1.75rem;
+  animation: zzzFloat 3.3s ease-in-out 1.1s infinite;
+}
+
+.zzz.z3 {
+  font-size: 2.2rem;
+  animation: zzzFloat 3.3s ease-in-out 2.2s infinite;
+}
+
+@keyframes zzzFloat {
+  0% {
+    opacity: 0;
+    transform: translate(0, 6px) scale(0.55) rotate(-8deg);
+  }
+  20% {
+    opacity: 0.95;
+  }
+  75% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(36px, -68px) scale(1.12) rotate(10deg);
+  }
 }
 
 /* Floating particles around pet */
