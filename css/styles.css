@@ -60,6 +60,127 @@ body[data-emotion="excited"] {
   --accent: #059669;
 }
 
+/* =========================================================
+   DISCONNECTED / ERROR STATE OVERLAY
+   (Overrides page theme, dims pet, and freezes animations
+    without altering the 4 normal emotion definitions)
+   ========================================================= */
+body[data-error="disconnected"] {
+  --sky-top: #1f1116;
+  --sky-mid: #3a1720;
+  --sky-bot: #4f202b;
+  --hill-back: #2b161c;
+  --hill-front: #211015;
+  --glow-color: rgba(239, 68, 68, 0.34);
+  --text-main: #fff1f2;
+  --text-soft: rgba(255, 228, 230, 0.82);
+  --glass-bg: rgba(45, 16, 24, 0.66);
+  --glass-border: rgba(248, 113, 113, 0.38);
+  --accent: #ef4444;
+  --bubble-bg: rgba(254, 226, 226, 0.96);
+  --bubble-text: #7f1d1d;
+}
+
+body[data-error="disconnected"] .celestial {
+  opacity: 0.15 !important;
+  filter: grayscale(100%);
+}
+
+body[data-error="disconnected"] .pet-motion,
+body[data-error="disconnected"] .pet-shadow,
+body[data-error="disconnected"] .heart-svg.filled,
+body[data-error="disconnected"] .hw-led {
+  animation: none !important;
+}
+
+body[data-error="disconnected"] .pet-sprite.active {
+  filter: grayscale(100%) brightness(0.68) contrast(0.92);
+  opacity: 0.72;
+}
+
+body[data-error="disconnected"] .particles {
+  opacity: 0 !important;
+}
+
+body[data-error="disconnected"] .heart-svg.filled path {
+  fill: #94a3b8;
+  stroke: #cbd5e1;
+}
+
+body[data-error="disconnected"] .heart-svg.filled {
+  filter: none;
+  transform: scale(1);
+}
+
+.error-banner {
+  width: 100%;
+  max-width: 660px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 18px;
+  border-radius: 18px;
+  background: rgba(185, 28, 28, 0.92);
+  border: 1px solid rgba(254, 202, 202, 0.55);
+  color: #ffffff;
+  box-shadow: 0 12px 28px rgba(127, 29, 29, 0.45);
+  backdrop-filter: blur(12px);
+}
+
+.error-banner[hidden] {
+  display: none;
+}
+
+.error-banner-icon {
+  font-size: 1.35rem;
+  flex-shrink: 0;
+}
+
+.error-banner-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 0.9rem;
+}
+
+.error-banner-text strong {
+  font-family: var(--font-display);
+  font-size: 1.02rem;
+  letter-spacing: 0.02em;
+}
+
+.btn-error-retry {
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  font-family: var(--font-body);
+  font-weight: 800;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.btn-error-retry:hover {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.status-dot.error {
+  background: #ef4444;
+  box-shadow: 0 0 10px #ef4444;
+}
+
+.preset-error {
+  width: 100%;
+  border-color: rgba(248, 113, 113, 0.45);
+}
+
+.preset-error.active {
+  background: #dc2626;
+  color: #ffffff;
+}
+
 * {
   box-sizing: border-box;
   margin: 0;
@@ -389,10 +510,10 @@ body[data-emotion="excited"] .stars { opacity: 0; }
   transition: fill 0.35s ease, stroke 0.35s ease;
 }
 
-body[data-emotion="happy"] .heart-svg path,
-body[data-emotion="excited"] .heart-svg path {
-  fill: rgba(24, 52, 70, 0.12);
-  stroke: rgba(24, 52, 70, 0.25);
+body[data-emotion="happy"] .heart-svg:not(.filled) path,
+body[data-emotion="excited"] .heart-svg:not(.filled) path {
+  fill: rgba(24, 52, 70, 0.14);
+  stroke: rgba(24, 52, 70, 0.28);
 }
 
 .heart-svg.filled {
@@ -400,7 +521,7 @@ body[data-emotion="excited"] .heart-svg path {
   filter: drop-shadow(0 4px 10px rgba(255, 84, 122, 0.45));
 }
 
-.heart-svg.filled path {
+body .heart-svg.filled path {
   fill: #ff5b84;
   stroke: #ffffff;
 }

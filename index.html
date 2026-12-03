@@ -42,6 +42,16 @@
 
   <!-- Main Interactive Pet Experience -->
   <main class="sanctuary">
+    <!-- Connection Lost Error Banner -->
+    <div class="error-banner" id="errorBanner" role="alert" hidden>
+      <span class="error-banner-icon" aria-hidden="true">⚠️</span>
+      <div class="error-banner-text">
+        <strong>Disconnected</strong>
+        <span>Connection Lost - Unable to receive sensor data.</span>
+      </div>
+      <button id="reconnectBtn" class="btn-error-retry" type="button" hidden>Reconnect</button>
+    </div>
+
     <!-- Pet Name & Mood Header -->
     <section class="pet-header">
       <div class="pet-name-row">
@@ -121,10 +131,11 @@
 
         <div class="sim-presets" role="group" aria-label="Preview emotions">
           <button class="preset-btn" data-cm="65" type="button">💤 Sleeping (&gt;50 cm)</button>
-          <button class="preset-btn" data-cm="45" type="button">👀 Waking (40–50 cm)</button>
+          <button class="preset-btn" data-cm="45" type="button">👀 Awake (40–50 cm)</button>
           <button class="preset-btn" data-cm="30" type="button">😊 Happy (20–40 cm)</button>
           <button class="preset-btn" data-cm="10" type="button">🤩 Super Excited (&lt;20 cm)</button>
         </div>
+        <button id="simErrorBtn" class="preset-btn preset-error" type="button">⚠️ Test Disconnected Error State</button>
       </div>
     </section>
   </main>
@@ -151,7 +162,7 @@
           <div class="preview-emotions" role="group" aria-label="Preview pet emotions">
             <button class="mini-pill active" data-preview-state="happy" type="button">Happy</button>
             <button class="mini-pill" data-preview-state="sleeping" type="button">Sleeping</button>
-            <button class="mini-pill" data-preview-state="waking" type="button">Waking</button>
+            <button class="mini-pill" data-preview-state="waking" type="button">Awake</button>
             <button class="mini-pill" data-preview-state="excited" type="button">Excited</button>
           </div>
         </div>

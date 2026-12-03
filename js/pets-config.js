@@ -36,10 +36,20 @@ window.PawPulse = window.PawPulse || {};
         'Zzz... waiting for a friend.',
       ],
       leavingMessage: 'Aw, bye for now... curling back up for a nap.',
+      speciesCopy: {
+        Cat: {
+          messages: [
+            'Purring softly... dreaming of tuna.',
+            'Curled in a cozy loaf. Come closer to say hi!',
+            'Zzz... catnap in progress.',
+          ],
+          leavingMessage: 'Aw, bye for now... curling back into a cozy loaf.',
+        },
+      },
     },
     waking: {
       id: 'waking',
-      label: 'Waking Up',
+      label: 'Awake',
       hearts: 2,
       ledLabel: 'Green LED',
       ledColor: '#34d399',
@@ -50,6 +60,16 @@ window.PawPulse = window.PawPulse || {};
         'Stretching awake to greet you!',
       ],
       leavingMessage: 'Hey, where are you going?',
+      speciesCopy: {
+        Cat: {
+          messages: [
+            'Mrrp? Who is there?!',
+            'Pointy ears perked up — someone is coming!',
+            'Big stretch... waking up to say hi!',
+          ],
+          leavingMessage: 'Hey, where are you going, human?',
+        },
+      },
     },
     happy: {
       id: 'happy',
@@ -64,6 +84,17 @@ window.PawPulse = window.PawPulse || {};
         'Best day ever — pets please!',
       ],
       leavingMessage: 'Wait, come back! I still want to play!',
+      speciesCopy: {
+        Cat: {
+          buzzerLabel: 'Gentle Happy Purr',
+          messages: [
+            'Purring loudly! So glad you came over!',
+            'Head bonks and happy purrs! Come even closer!',
+            'Best day ever — chin scratches please!',
+          ],
+          leavingMessage: 'Wait, come back! I still want chin scratches!',
+        },
+      },
     },
     excited: {
       id: 'excited',
@@ -78,6 +109,17 @@ window.PawPulse = window.PawPulse || {};
         'Maximum tail wagging overdrive!!',
       ],
       leavingMessage: 'Don’t go too far!',
+      speciesCopy: {
+        Cat: {
+          buzzerLabel: 'Happy Meow!',
+          messages: [
+            'MEOW MEOW!! Peak happiness unlocked!!',
+            'Zoomies activated — you are right here!!',
+            'Maximum purring overdrive!!',
+          ],
+          leavingMessage: 'Mrow! Don’t go too far!',
+        },
+      },
     },
   };
 

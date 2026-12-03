@@ -10,6 +10,9 @@
   } = ns;
 
   const STORAGE_KEY = 'pawpulse_pet_prefs_v1';
+  const SENSOR_TIMEOUT_MS = 3000;
+  const HEARTBEAT_INTERVAL_MS = 1000;
+  const ERROR_MESSAGE = 'Connection Lost - Unable to receive sensor data.';
 
   // ---------------------------------------------------------
   // State & Persistence (localStorage)
@@ -47,6 +50,11 @@
 
   let previewState = EMOTION_STATES.HAPPY;
   let isEspConnected = false;
+  let isDisconnectedError = false;
+  let isSimulatedError = false;
+  let lastValidResult = null;
+  let watchdogTimer = null;
+  let heartbeatTimer = null;
   let toastTimer = null;
 
   // ---------------------------------------------------------
@@ -86,6 +94,9 @@
     resetNameBtn: document.getElementById('resetNameBtn'),
     petGrid: document.getElementById('petGrid'),
     toast: document.getElementById('toast'),
+    errorBanner: document.getElementById('errorBanner'),
+    reconnectBtn: document.getElementById('reconnectBtn'),
+    simErrorBtn: document.getElementById('simErrorBtn'),
   };
 
   // ---------------------------------------------------------
@@ -115,7 +126,7 @@
         : filledCount >= 3
         ? `Feeling Happy • ${happinessPct}%`
         : filledCount === 2
-        ? `Curious & Waking • ${happinessPct}%`
+        ? `Awake & Curious • ${happinessPct}%`
         : `Resting Peacefully`;
   }
 
@@ -135,14 +146,25 @@
     loadPetArtwork(prefs.petId);
     renderModalPreview();
     renderPetGrid();
+    // Refresh speech bubble & buzzer label for the new pet's species (e.g. Puppy vs Cat)
+    if (lastValidResult && !isDisconnectedError) {
+      applyEmotionResult(lastValidResult, { fromSensor: isEspConnected, forceSpeech: true });
+    }
   }
 
   // ---------------------------------------------------------
   // Render Emotion State & Hardware Indicators
   // ---------------------------------------------------------
-  function applyEmotionResult(result, { fromSensor = false } = {}) {
+  function getSpeciesMeta(state) {
+    const base = EMOTION_META[state];
+    const pet = getPetById(prefs.petId);
+    const override = base.speciesCopy?.[pet.species];
+    return override ? { ...base, ...override } : base;
+  }
+
+  function applyEmotionResult(result, { fromSensor = false, forceSpeech = false } = {}) {
     const state = result.state;
-    const meta = EMOTION_META[state];
+    const meta = getSpeciesMeta(state);
 
     document.body.dataset.emotion = state;
     els.moodLabel.textContent = meta.label;
@@ -154,7 +176,7 @@
 
     renderHearts(result.hearts, result.happinessPct);
 
-    if (result.changed) {
+    if (result.changed || forceSpeech) {
       if (result.direction === 'leaving' && meta.leavingMessage) {
         els.speechText.textContent = meta.leavingMessage;
       } else {
@@ -192,19 +214,110 @@
   }
 
   // ---------------------------------------------------------
+  // Disconnected / Error State Management (3-second timeout)
+  // ---------------------------------------------------------
+  function clearWatchdog() {
+    if (watchdogTimer) {
+      clearTimeout(watchdogTimer);
+      watchdogTimer = null;
+    }
+  }
+
+  function resetWatchdog() {
+    clearWatchdog();
+    if (!isEspConnected) return;
+    watchdogTimer = setTimeout(() => {
+      enterDisconnectedState({ showReconnect: !serialBridge.connected });
+    }, SENSOR_TIMEOUT_MS);
+  }
+
+  function startHeartbeat() {
+    stopHeartbeat();
+    serialBridge.send('PING\n');
+    heartbeatTimer = setInterval(() => {
+      if (serialBridge.connected && !isDisconnectedError) {
+        serialBridge.send('PING\n');
+      }
+    }, HEARTBEAT_INTERVAL_MS);
+  }
+
+  function stopHeartbeat() {
+    if (heartbeatTimer) {
+      clearInterval(heartbeatTimer);
+      heartbeatTimer = null;
+    }
+  }
+
+  function enterDisconnectedState({ showReconnect = false } = {}) {
+    isDisconnectedError = true;
+    document.body.dataset.error = 'disconnected';
+    els.errorBanner.hidden = false;
+    els.reconnectBtn.hidden = !showReconnect;
+
+    els.moodLabel.textContent = 'Disconnected';
+    els.moodDot.style.background = '#ef4444';
+    els.speechText.textContent = ERROR_MESSAGE;
+    els.happinessCaption.textContent = 'Sensor signal lost';
+
+    els.hwLedText.textContent = 'Red LED (Error)';
+    els.hwLedDot.style.background = '#ef4444';
+    els.hwLedDot.style.boxShadow = '0 0 10px #ef4444';
+    els.hwLedDot.classList.remove('flash-slow', 'flash-fast');
+
+    els.hwBuzzerText.textContent = 'Buzzer Stopped';
+    els.hwBuzzerIcon.textContent = '🔇';
+    els.distanceText.textContent = 'No sensor data';
+
+    els.espStatusDot.className = 'status-dot error';
+    els.simErrorBtn?.classList.add('active');
+
+    // Tell ESP32 to switch LED to red and silence buzzer if link is still writable
+    if (serialBridge.connected) {
+      serialBridge.send('ERR\n');
+    }
+  }
+
+  function exitDisconnectedState() {
+    isSimulatedError = false;
+    if (!isDisconnectedError) return;
+    isDisconnectedError = false;
+    delete document.body.dataset.error;
+    els.errorBanner.hidden = true;
+    els.reconnectBtn.hidden = true;
+    els.simErrorBtn?.classList.remove('active');
+
+    if (isEspConnected) {
+      els.espStatusDot.className = 'status-dot connected';
+      serialBridge.send('PING\n');
+    } else {
+      els.espStatusDot.className = 'status-dot';
+    }
+  }
+
+  // ---------------------------------------------------------
   // ESP32 Serial Bridge (independent of pet customization)
   // ---------------------------------------------------------
   const serialBridge = new Esp32SerialBridge({
     onData({ cm, state }) {
+      // While the user is testing the error state manually, ignore incoming packets
+      if (isSimulatedError) return;
+
+      const wasError = isDisconnectedError;
+      if (wasError) {
+        exitDisconnectedState();
+        showToast('Sensor data restored!');
+      }
+      resetWatchdog();
+
       const result = engine.update(cm, state);
-      applyEmotionResult(result, { fromSensor: true });
+      lastValidResult = result;
+      applyEmotionResult(result, { fromSensor: true, forceSpeech: wasError });
       if (result.smoothedCm !== null) {
         els.simSlider.value = String(Math.max(5, Math.min(80, Math.round(result.smoothedCm))));
       }
     },
-    onStatus(status, message) {
+    onStatus(status, message, meta = {}) {
       isEspConnected = status === 'connected';
-      els.espStatusDot.className = `status-dot ${status}`;
       els.connectBtnText.textContent =
         status === 'connected'
           ? 'Disconnect ESP32'
@@ -214,13 +327,35 @@
       els.simModeLabel.textContent = isEspConnected
         ? 'Live ESP32 Sensor Active'
         : 'Interactive Preview Mode';
+
+      if (status === 'connected') {
+        exitDisconnectedState();
+        els.espStatusDot.className = 'status-dot connected';
+        startHeartbeat();
+        resetWatchdog();
+      } else if (status === 'error' || meta.unexpected) {
+        stopHeartbeat();
+        clearWatchdog();
+        enterDisconnectedState({ showReconnect: true });
+      } else if (status === 'disconnected') {
+        stopHeartbeat();
+        clearWatchdog();
+        exitDisconnectedState();
+        els.espStatusDot.className = 'status-dot';
+        if (lastValidResult) {
+          applyEmotionResult(lastValidResult, { fromSensor: false, forceSpeech: true });
+        }
+      } else {
+        els.espStatusDot.className = `status-dot ${status}`;
+      }
+
       showToast(message);
     },
   });
 
-  els.connectBtn.addEventListener('click', async () => {
+  async function handleConnectClick() {
     if (serialBridge.connected) {
-      await serialBridge.disconnect('ESP32 disconnected');
+      await serialBridge.disconnect('ESP32 disconnected', false);
       return;
     }
     try {
@@ -229,10 +364,15 @@
       if (err?.name !== 'NotFoundError') {
         showToast(err?.message || 'Could not connect to ESP32. Close Serial Monitor first.');
       }
-      els.espStatusDot.className = 'status-dot';
+      if (!isDisconnectedError) {
+        els.espStatusDot.className = 'status-dot';
+      }
       els.connectBtnText.textContent = 'Connect ESP32';
     }
-  });
+  }
+
+  els.connectBtn.addEventListener('click', handleConnectClick);
+  els.reconnectBtn?.addEventListener('click', handleConnectClick);
 
   // ---------------------------------------------------------
   // Interactive Preview Controls
@@ -245,22 +385,44 @@
 
   els.simSlider.addEventListener('input', (e) => {
     if (isEspConnected) return;
+    exitDisconnectedState();
     const cm = Number(e.target.value);
     const result = engine.setSimulatedDistance(cm);
-    applyEmotionResult(result, { fromSensor: false });
+    lastValidResult = result;
+    applyEmotionResult(result, { fromSensor: false, forceSpeech: true });
   });
 
   els.presetBtns.forEach((btn) => {
+    if (btn === els.simErrorBtn) return;
     btn.addEventListener('click', () => {
       if (isEspConnected) {
         showToast('Disconnect ESP32 to use preview buttons');
         return;
       }
+      exitDisconnectedState();
       const cm = Number(btn.dataset.cm);
       els.simSlider.value = String(cm);
       const result = engine.setSimulatedDistance(cm);
-      applyEmotionResult(result, { fromSensor: false });
+      lastValidResult = result;
+      applyEmotionResult(result, { fromSensor: false, forceSpeech: true });
     });
+  });
+
+  els.simErrorBtn?.addEventListener('click', () => {
+    if (isDisconnectedError) {
+      isSimulatedError = false;
+      exitDisconnectedState();
+      if (isEspConnected) {
+        resetWatchdog();
+      }
+      if (lastValidResult) {
+        applyEmotionResult(lastValidResult, { fromSensor: isEspConnected, forceSpeech: true });
+      }
+    } else {
+      isSimulatedError = true;
+      clearWatchdog();
+      enterDisconnectedState({ showReconnect: false });
+    }
   });
 
   // ---------------------------------------------------------
@@ -400,5 +562,6 @@
   initHearts();
   applyPetIdentity();
   const initialResult = engine.setSimulatedDistance(65);
+  lastValidResult = initialResult;
   applyEmotionResult(initialResult, { fromSensor: false });
 })(window.PawPulse);

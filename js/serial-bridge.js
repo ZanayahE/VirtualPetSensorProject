@@ -2,8 +2,9 @@
  * Web Serial Bridge for ESP32
  * ---------------------------
  * Connects directly to the ESP32 over USB (115200 baud) using the browser's
- * Web Serial API (Chrome / Edge on http://localhost).
- * Completely independent of pet selection or UI customization.
+ * Web Serial API (Chrome / Edge on http://localhost or https://).
+ * Properly tears down streams on disconnect so reconnecting never hits
+ * "The port is already open", and supports automatic reconnect when replugged.
  */
 
 window.PawPulse = window.PawPulse || {};
@@ -15,8 +16,27 @@ window.PawPulse = window.PawPulse || {};
       this.onStatus = onStatus;
       this.port = null;
       this.reader = null;
+      this.writer = null;
+      this.readableClosed = null;
+      this.encoder = new TextEncoder();
       this.keepReading = false;
       this.connected = false;
+      this.wantsAutoReconnect = false;
+      this._closing = false;
+
+      if (Esp32SerialBridge.isSupported()) {
+        navigator.serial.addEventListener('connect', (event) => {
+          if (this.wantsAutoReconnect && !this.connected && event.target) {
+            setTimeout(() => {
+              if (this.wantsAutoReconnect && !this.connected) {
+                this._openPort(event.target).catch((err) => {
+                  console.warn('Auto-reconnect attempt failed:', err);
+                });
+              }
+            }, 600);
+          }
+        });
+      }
     }
 
     static isSupported() {
@@ -33,51 +53,118 @@ window.PawPulse = window.PawPulse || {};
         throw new Error('Web Serial is not supported in this browser. Open this page in Chrome or Edge.');
       }
 
+      // Make sure any previous session is fully closed first
+      if (this.port) {
+        await this._cleanupPort();
+      }
+
       this.onStatus?.('connecting', 'Choose your ESP32 port (e.g. COM5)...');
-      this.port = await navigator.serial.requestPort();
-      await this.port.open({ baudRate: 115200 });
+      const selectedPort = await navigator.serial.requestPort();
+      this.wantsAutoReconnect = true;
+      await this._openPort(selectedPort);
+    }
+
+    async _openPort(targetPort) {
+      this.port = targetPort;
+
+      // Only call open() if the port is not already open
+      if (!this.port.readable && !this.port.writable) {
+        await this.port.open({ baudRate: 115200 });
+      }
 
       this.connected = true;
       this.keepReading = true;
+
+      if (this.port.writable && !this.port.writable.locked) {
+        this.writer = this.port.writable.getWriter();
+      }
+
       this.onStatus?.('connected', 'ESP32 Connected');
 
       this._readLoop().catch((err) => {
         if (this.keepReading) {
           console.warn('Serial read ended:', err);
-          this.disconnect('ESP32 disconnected');
+          this.disconnect('Connection Lost - Unable to receive sensor data.', true);
         }
       });
     }
 
-    async disconnect(reason = 'Disconnected') {
+    async send(text) {
+      if (!this.connected || !this.writer) return;
+      try {
+        await this.writer.write(this.encoder.encode(text));
+      } catch {
+        // Ignore write errors; read loop / watchdog handles disconnect
+      }
+    }
+
+    async disconnect(reason = 'Disconnected', unexpected = false) {
+      if (this._closing) return;
+      this._closing = true;
       this.keepReading = false;
       this.connected = false;
+      if (!unexpected) {
+        this.wantsAutoReconnect = false;
+      }
 
+      try {
+        await this._cleanupPort();
+      } finally {
+        this._closing = false;
+      }
+
+      this.onStatus?.(unexpected ? 'error' : 'disconnected', reason, { unexpected });
+    }
+
+    async _cleanupPort() {
+      const port = this.port;
+
+      // 1. Cancel reader and wait for pipeTo() to unlock port.readable
       try {
         if (this.reader) {
           await this.reader.cancel();
+        }
+      } catch {}
+
+      try {
+        if (this.readableClosed) {
+          await this.readableClosed.catch(() => {});
+          this.readableClosed = null;
+        }
+      } catch {}
+
+      try {
+        if (this.reader) {
           this.reader.releaseLock();
           this.reader = null;
         }
       } catch {
-        // ignore cleanup errors
+        this.reader = null;
       }
 
+      // 2. Release writer lock so port.writable is unlocked
       try {
-        if (this.port) {
-          await this.port.close();
-          this.port = null;
+        if (this.writer) {
+          this.writer.releaseLock();
+          this.writer = null;
         }
       } catch {
-        // ignore cleanup errors
+        this.writer = null;
       }
 
-      this.onStatus?.('disconnected', reason);
+      // 3. Now safely close the port
+      try {
+        if (port && (port.readable || port.writable)) {
+          await port.close();
+        }
+      } catch {}
+
+      this.port = null;
     }
 
     async _readLoop() {
       const decoder = new TextDecoderStream();
-      const readableClosed = this.port.readable.pipeTo(decoder.writable);
+      this.readableClosed = this.port.readable.pipeTo(decoder.writable);
       this.reader = decoder.readable.getReader();
 
       let buffer = '';
@@ -105,7 +192,10 @@ window.PawPulse = window.PawPulse || {};
           this.reader?.releaseLock();
         } catch {}
         this.reader = null;
-        await readableClosed.catch(() => {});
+        if (this.readableClosed) {
+          await this.readableClosed.catch(() => {});
+          this.readableClosed = null;
+        }
       }
     }
 
