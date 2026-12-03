@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PawPulse — Interactive Digital Pet</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body data-emotion="sleeping">
+  <!-- Ambient dynamic background layers -->
+  <div class="sky-backdrop" aria-hidden="true">
+    <div class="celestial moon"></div>
+    <div class="celestial sun"></div>
+    <div class="stars"></div>
+    <div class="ambient-glow"></div>
+    <div class="meadow-hill back"></div>
+    <div class="meadow-hill front"></div>
+  </div>
+
+  <!-- Top Navigation Bar -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-icon" aria-hidden="true">🐾</span>
+      <span class="brand-name">PawPulse</span>
+    </div>
+
+    <div class="topbar-actions">
+      <button id="connectBtn" class="btn btn-connect" type="button" title="Connect your ESP32 over USB">
+        <span class="status-dot" id="espStatusDot"></span>
+        <span id="connectBtnText">Connect ESP32</span>
+      </button>
+
+      <button id="customizeBtn" class="btn btn-customize" type="button">
+        <span aria-hidden="true">✨</span>
+        <span>Customize Pet</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Interactive Pet Experience -->
+  <main class="sanctuary">
+    <!-- Pet Name & Mood Header -->
+    <section class="pet-header">
+      <div class="pet-name-row">
+        <h1 id="petNameDisplay" class="pet-name">Biscuit</h1>
+        <button id="quickRenameBtn" class="icon-btn" type="button" title="Rename pet" aria-label="Rename pet">✏️</button>
+      </div>
+
+      <div class="mood-pill" id="moodPill">
+        <span class="mood-dot" id="moodDot"></span>
+        <span id="moodLabel">Sleeping</span>
+      </div>
+
+      <!-- Heart Happiness Indicator -->
+      <div class="happiness-bar" aria-label="Pet happiness">
+        <div class="hearts-row" id="heartsRow" role="img" aria-label="1 out of 5 hearts"></div>
+        <span class="happiness-caption" id="happinessCaption">Dreaming softly</span>
+      </div>
+    </section>
+
+    <!-- Animated Pet Stage -->
+    <section class="pet-stage-wrap">
+      <!-- Speech / Reaction Bubble -->
+      <div class="speech-bubble" id="speechBubble" aria-live="polite">
+        <span id="speechText">Shh... dreaming about treats.</span>
+      </div>
+
+      <!-- Floating Celebration Particles (visible when Happy / Excited) -->
+      <div class="particles" aria-hidden="true">
+        <span class="particle p1">💛</span>
+        <span class="particle p2">✨</span>
+        <span class="particle p3">💚</span>
+        <span class="particle p4">⭐</span>
+        <span class="particle p5">💖</span>
+      </div>
+
+      <!-- Pet Character Container (works with any image file from pets-config.js) -->
+      <div class="pet-stage" id="petStage">
+        <div class="pet-motion" id="petMotion">
+          <img class="pet-sprite" data-state="sleeping" alt="Sleeping pet" />
+          <img class="pet-sprite" data-state="waking" alt="Waking pet" />
+          <img class="pet-sprite" data-state="happy" alt="Happy pet" />
+          <img class="pet-sprite" data-state="excited" alt="Super excited pet" />
+        </div>
+        <div class="pet-shadow" aria-hidden="true"></div>
+      </div>
+
+      <!-- Subtle Hardware Sync Strip -->
+      <div class="hardware-strip" aria-label="Hardware feedback">
+        <div class="hw-chip" id="ledChip">
+          <span class="hw-led" id="hwLedDot"></span>
+          <span id="hwLedText">Blue LED</span>
+        </div>
+        <div class="hw-chip" id="buzzerChip">
+          <span class="hw-icon" id="hwBuzzerIcon">🔇</span>
+          <span id="hwBuzzerText">Quiet</span>
+        </div>
+        <div class="hw-chip hw-distance" id="distanceChip">
+          <span class="hw-icon">📡</span>
+          <span id="distanceText">Waiting for sensor</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Unobtrusive Interactive Test / Preview Bar -->
+    <section class="sim-dock" id="simDock">
+      <div class="sim-header">
+        <span class="sim-title" id="simModeLabel">Interactive Preview Mode</span>
+        <button id="toggleSimBtn" class="sim-toggle" type="button">Hide Controls</button>
+      </div>
+
+      <div class="sim-body" id="simBody">
+        <div class="sim-slider-row">
+          <span class="sim-end">Close (5 cm)</span>
+          <input id="simSlider" type="range" min="5" max="80" value="65" step="1" aria-label="Simulated hand distance in centimeters" />
+          <span class="sim-end">Far (80 cm)</span>
+        </div>
+
+        <div class="sim-presets" role="group" aria-label="Preview emotions">
+          <button class="preset-btn" data-cm="65" type="button">💤 Sleeping (&gt;50 cm)</button>
+          <button class="preset-btn" data-cm="45" type="button">👀 Waking (40–50 cm)</button>
+          <button class="preset-btn" data-cm="30" type="button">😊 Happy (20–40 cm)</button>
+          <button class="preset-btn" data-cm="10" type="button">🤩 Super Excited (&lt;20 cm)</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Customization Drawer / Modal -->
+  <div class="modal-backdrop" id="customModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="customModalTitle">
+      <div class="modal-header">
+        <div>
+          <h2 id="customModalTitle">Customize Your Pet</h2>
+          <p class="modal-subtitle">Changes save automatically and never interrupt your ESP32 sensor.</p>
+        </div>
+        <button id="closeModalBtn" class="icon-btn close-btn" type="button" aria-label="Close">✕</button>
+      </div>
+
+      <!-- Live Preview inside Modal -->
+      <div class="preview-box">
+        <div class="preview-stage">
+          <img id="previewImg" src="" alt="Selected pet preview" />
+        </div>
+        <div class="preview-info">
+          <div class="preview-name" id="previewName">Biscuit</div>
+          <div class="preview-tagline" id="previewTagline">Golden, goofy &amp; loves belly rubs</div>
+          <div class="preview-emotions" role="group" aria-label="Preview pet emotions">
+            <button class="mini-pill active" data-preview-state="happy" type="button">Happy</button>
+            <button class="mini-pill" data-preview-state="sleeping" type="button">Sleeping</button>
+            <button class="mini-pill" data-preview-state="waking" type="button">Waking</button>
+            <button class="mini-pill" data-preview-state="excited" type="button">Excited</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Name Input -->
+      <div class="form-group">
+        <label for="petNameInput">Pet Name</label>
+        <div class="name-input-row">
+          <input id="petNameInput" type="text" maxlength="20" placeholder="Give your puppy a name..." autocomplete="off" />
+          <button id="resetNameBtn" class="btn-subtle" type="button">Reset</button>
+        </div>
+      </div>
+
+      <!-- Character Picker -->
+      <div class="form-group">
+        <label>Choose Your Companion</label>
+        <div class="pet-grid" id="petGrid"></div>
+      </div>
+
+      <div class="modal-footer">
+        <span class="save-hint">💾 Saved automatically in your browser</span>
+        <button id="doneModalBtn" class="btn btn-primary" type="button">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="./js/pets-config.js"></script>
+  <script src="./js/emotion-engine.js"></script>
+  <script src="./js/serial-bridge.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>

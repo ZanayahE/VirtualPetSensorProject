@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+<!-- TEMPORARY placeholder art: Biscuit / sleeping. Replace this file with your own drawing any time. -->
+<style>
+.o{stroke:#4A3426;stroke-width:5;stroke-linejoin:round;stroke-linecap:round}
+.breath{transform-origin:210px 368px;animation:breathe 3.6s ease-in-out infinite}
+@keyframes breathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.015,1.05)}}
+.ear{animation:twitch 7s ease-in-out infinite}
+@keyframes twitch{0%,90%,100%{transform:rotate(0)}93%{transform:rotate(4deg)}96%{transform:rotate(-2deg)}}
+.z{font-family:'Arial Rounded MT Bold',Arial,sans-serif;font-weight:900;fill:#8FA8FF;stroke:#4A3426;stroke-width:2.5;opacity:0;animation:float 3.6s ease-in-out infinite}
+.z2{animation-delay:1.2s}.z3{animation-delay:2.4s}
+@keyframes float{0%{opacity:0;transform:translate(0,0) scale(.6)}20%{opacity:1}75%{opacity:1}100%{opacity:0;transform:translate(30px,-80px) scale(1.2)}}
+</style>
+<g class="breath">
+  <path class="o" fill="#F2B766" d="M320 338 C 354 340, 374 318, 364 296 C 359 285, 345 289, 348 300 C 351 314, 338 322, 318 320 Z"/>
+  <ellipse class="o" fill="#F2B766" cx="228" cy="308" rx="120" ry="56"/>
+  <ellipse class="o" fill="#F2B766" cx="302" cy="324" rx="46" ry="33"/>
+  <path class="o" fill="#E8505B" d="M178 262 Q 196 300 186 344 L 172 342 Q 182 302 165 266 Z"/>
+  <g transform="translate(-50 114) rotate(-8 200 150)">
+    <g class="ear" style="transform-origin:258px 92px"><path class="o" fill="#C47A35" transform="rotate(12 258 92)" d="M262 82 C 305 70, 338 115, 328 185 C 324 212, 292 214, 282 190 C 274 160, 264 125, 250 100 Z"/></g>
+    <ellipse class="o" fill="#F2B766" cx="200" cy="150" rx="100" ry="88"/>
+    <ellipse fill="#C47A35" opacity=".45" cx="243" cy="138" rx="30" ry="26"/>
+    <ellipse class="o" fill="#FFF3DF" cx="200" cy="194" rx="50" ry="36"/>
+    <path class="o" fill="none" d="M139 150 q19 15 38 0"/>
+    <path class="o" fill="none" d="M223 150 q19 15 38 0"/>
+    <ellipse fill="#FF8FA3" opacity=".4" cx="134" cy="184" rx="15" ry="9"/>
+    <ellipse fill="#FF8FA3" opacity=".4" cx="266" cy="184" rx="15" ry="9"/>
+    <ellipse fill="#3A2A22" cx="200" cy="176" rx="17" ry="12"/>
+    <ellipse fill="#fff" opacity=".55" cx="194" cy="172" rx="5" ry="3"/>
+    <path class="o" fill="none" d="M200 188 v8 M187 200 q13 8 26 0"/>
+    <path class="o" fill="#C47A35" transform="rotate(-14 142 92)" d="M138 82 C 95 70, 62 115, 72 185 C 76 212, 108 214, 118 190 C 126 160, 136 125, 150 100 Z"/>
+  </g>
+  <ellipse class="o" fill="#F2B766" cx="118" cy="354" rx="36" ry="17"/>
+  <ellipse class="o" fill="#F2B766" cx="196" cy="357" rx="36" ry="17"/>
+  <path class="o" fill="none" d="M108 354 v-7 M122 354 v-7 M186 357 v-7 M200 357 v-7"/>
+</g>
+<text class="z" x="262" y="214" font-size="28">z</text>
+<text class="z z2" x="262" y="214" font-size="38">z</text>
+<text class="z z3" x="262" y="214" font-size="48">Z</text>
+</svg>

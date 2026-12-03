@@ -1,0 +1,1033 @@
+:root {
+  --font-display: 'Fredoka', system-ui, -apple-system, sans-serif;
+  --font-body: 'Nunito', system-ui, -apple-system, sans-serif;
+
+  /* Theme tokens overridden per emotion */
+  --sky-top: #101935;
+  --sky-mid: #1d2d5b;
+  --sky-bot: #2c4375;
+  --hill-back: #1c2e54;
+  --hill-front: #162444;
+  --glow-color: rgba(111, 155, 255, 0.28);
+  --text-main: #f4f7ff;
+  --text-soft: rgba(235, 242, 255, 0.78);
+  --glass-bg: rgba(18, 28, 56, 0.52);
+  --glass-border: rgba(255, 255, 255, 0.16);
+  --accent: #6da1ff;
+  --bubble-bg: rgba(255, 255, 255, 0.94);
+  --bubble-text: #1e293b;
+}
+
+body[data-emotion="waking"] {
+  --sky-top: #3e4e88;
+  --sky-mid: #8b6fa8;
+  --sky-bot: #f5b995;
+  --hill-back: #5d7a6e;
+  --hill-front: #4a6b5d;
+  --glow-color: rgba(255, 206, 138, 0.36);
+  --text-main: #ffffff;
+  --text-soft: rgba(255, 250, 244, 0.88);
+  --glass-bg: rgba(45, 39, 76, 0.38);
+  --glass-border: rgba(255, 255, 255, 0.24);
+  --accent: #fbbf24;
+}
+
+body[data-emotion="happy"] {
+  --sky-top: #56b4e9;
+  --sky-mid: #9be2f8;
+  --sky-bot: #fef4d1;
+  --hill-back: #65c47a;
+  --hill-front: #48ad61;
+  --glow-color: rgba(74, 222, 128, 0.32);
+  --text-main: #183446;
+  --text-soft: rgba(24, 52, 70, 0.76);
+  --glass-bg: rgba(255, 255, 255, 0.62);
+  --glass-border: rgba(255, 255, 255, 0.72);
+  --accent: #16a34a;
+}
+
+body[data-emotion="excited"] {
+  --sky-top: #34d399;
+  --sky-mid: #a7f3d0;
+  --sky-bot: #fef08a;
+  --hill-back: #52c96c;
+  --hill-front: #34a853;
+  --glow-color: rgba(250, 204, 21, 0.45);
+  --text-main: #133529;
+  --text-soft: rgba(19, 53, 41, 0.8);
+  --glass-bg: rgba(255, 255, 255, 0.68);
+  --glass-border: rgba(255, 255, 255, 0.82);
+  --accent: #059669;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  min-height: 100%;
+  font-family: var(--font-body);
+  color: var(--text-main);
+  overflow-x: hidden;
+  transition: color 0.7s ease;
+}
+
+/* =========================================================
+   COZY ATMOSPHERIC BACKDROP
+   ========================================================= */
+.sky-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 52%, var(--sky-bot) 100%);
+  transition: background 1s ease;
+  overflow: hidden;
+}
+
+.ambient-glow {
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  width: min(760px, 95vw);
+  height: min(760px, 95vw);
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--glow-color) 0%, transparent 68%);
+  transition: background 0.8s ease;
+  pointer-events: none;
+}
+
+.celestial {
+  position: absolute;
+  border-radius: 50%;
+  transition: transform 1.1s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.9s ease;
+}
+
+.celestial.moon {
+  top: 11%;
+  right: 12%;
+  width: 72px;
+  height: 72px;
+  background: #fff9d6;
+  box-shadow: 0 0 40px rgba(255, 249, 214, 0.55);
+  opacity: 0.95;
+}
+
+.celestial.moon::after {
+  content: '';
+  position: absolute;
+  top: -6px;
+  right: -12px;
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  background: var(--sky-top);
+  transition: background 0.8s ease;
+}
+
+body:not([data-emotion="sleeping"]) .celestial.moon {
+  opacity: 0;
+  transform: translateY(-45px) scale(0.75);
+}
+
+.celestial.sun {
+  top: 10%;
+  right: 12%;
+  width: 82px;
+  height: 82px;
+  background: radial-gradient(circle, #fff7b0 20%, #ffd24c 70%, #ffa928 100%);
+  box-shadow: 0 0 60px rgba(255, 210, 76, 0.65);
+  opacity: 0;
+  transform: translateY(50px) scale(0.7);
+}
+
+body[data-emotion="waking"] .celestial.sun {
+  opacity: 0.6;
+  transform: translateY(18px) scale(0.85);
+}
+
+body[data-emotion="happy"] .celestial.sun,
+body[data-emotion="excited"] .celestial.sun {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.stars {
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(2px 2px at 14% 22%, rgba(255,255,255,0.85), transparent),
+    radial-gradient(2.5px 2.5px at 28% 14%, rgba(255,255,255,0.7), transparent),
+    radial-gradient(2px 2px at 46% 19%, rgba(255,255,255,0.6), transparent),
+    radial-gradient(2px 2px at 68% 12%, rgba(255,255,255,0.85), transparent),
+    radial-gradient(3px 3px at 82% 28%, rgba(255,255,255,0.75), transparent),
+    radial-gradient(2px 2px at 22% 38%, rgba(255,255,255,0.55), transparent),
+    radial-gradient(2px 2px at 76% 42%, rgba(255,255,255,0.55), transparent);
+  opacity: 0.9;
+  transition: opacity 0.9s ease;
+}
+
+body[data-emotion="waking"] .stars { opacity: 0.25; }
+body[data-emotion="happy"] .stars,
+body[data-emotion="excited"] .stars { opacity: 0; }
+
+.meadow-hill {
+  position: absolute;
+  left: -15%;
+  width: 130%;
+  border-radius: 50% 50% 0 0;
+  transition: background 1s ease;
+}
+
+.meadow-hill.back {
+  bottom: -140px;
+  height: 310px;
+  background: var(--hill-back);
+}
+
+.meadow-hill.front {
+  bottom: -175px;
+  height: 295px;
+  background: var(--hill-front);
+}
+
+/* =========================================================
+   TOP BAR
+   ========================================================= */
+.topbar {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 18px 24px 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.brand-icon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 14px;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(12px);
+  font-size: 1.15rem;
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg);
+  color: var(--text-main);
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 0.92rem;
+  cursor: pointer;
+  backdrop-filter: blur(14px);
+  transition: transform 0.18s ease, box-shadow 0.2s ease, background 0.25s ease;
+}
+
+.btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.14);
+}
+
+.btn:active {
+  transform: translateY(0);
+}
+
+.btn-primary {
+  background: #10b981;
+  border-color: #059669;
+  color: #ffffff;
+}
+
+.status-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #94a3b8;
+  transition: background 0.3s ease, box-shadow 0.3s ease;
+}
+
+.status-dot.connected {
+  background: #22c55e;
+  box-shadow: 0 0 10px #22c55e;
+}
+
+.status-dot.connecting {
+  background: #fbbf24;
+  box-shadow: 0 0 10px #fbbf24;
+}
+
+/* =========================================================
+   MAIN SANCTUARY
+   ========================================================= */
+.sanctuary {
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 8px 20px 32px;
+  min-height: calc(100vh - 80px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.pet-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+}
+
+.pet-name-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pet-name {
+  font-family: var(--font-display);
+  font-size: clamp(2.1rem, 5vw, 3rem);
+  font-weight: 700;
+  line-height: 1.05;
+  text-shadow: 0 4px 18px rgba(0, 0, 0, 0.12);
+}
+
+.icon-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg);
+  color: var(--text-main);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  font-size: 0.9rem;
+  backdrop-filter: blur(10px);
+  transition: transform 0.16s ease, background 0.2s ease;
+}
+
+.icon-btn:hover {
+  transform: scale(1.08);
+}
+
+.mood-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 16px;
+  border-radius: 999px;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(12px);
+  font-weight: 800;
+  font-size: 0.92rem;
+  letter-spacing: 0.02em;
+}
+
+.mood-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+/* Hearts Happiness Meter */
+.happiness-bar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.hearts-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.heart-svg {
+  width: 30px;
+  height: 30px;
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.35s ease;
+}
+
+.heart-svg path {
+  fill: rgba(255, 255, 255, 0.24);
+  stroke: rgba(255, 255, 255, 0.55);
+  stroke-width: 1.8;
+  transition: fill 0.35s ease, stroke 0.35s ease;
+}
+
+body[data-emotion="happy"] .heart-svg path,
+body[data-emotion="excited"] .heart-svg path {
+  fill: rgba(24, 52, 70, 0.12);
+  stroke: rgba(24, 52, 70, 0.25);
+}
+
+.heart-svg.filled {
+  transform: scale(1.12);
+  filter: drop-shadow(0 4px 10px rgba(255, 84, 122, 0.45));
+}
+
+.heart-svg.filled path {
+  fill: #ff5b84;
+  stroke: #ffffff;
+}
+
+body[data-emotion="excited"] .heart-svg.filled {
+  animation: heartPulse 0.7s ease-in-out infinite alternate;
+}
+
+@keyframes heartPulse {
+  from { transform: scale(1.06); }
+  to { transform: scale(1.24); }
+}
+
+.happiness-caption {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--text-soft);
+}
+
+/* =========================================================
+   PET STAGE & SMOOTH EMOTION ANIMATIONS
+   (Animations wrap any <img>, so user drawings inherit them!)
+   ========================================================= */
+.pet-stage-wrap {
+  position: relative;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.speech-bubble {
+  position: relative;
+  max-width: 380px;
+  padding: 12px 20px;
+  border-radius: 22px;
+  background: var(--bubble-bg);
+  color: var(--bubble-text);
+  font-weight: 700;
+  font-size: 0.98rem;
+  text-align: center;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.14);
+  transition: transform 0.3s ease, opacity 0.3s ease;
+}
+
+.speech-bubble::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -9px;
+  width: 18px;
+  height: 18px;
+  background: var(--bubble-bg);
+  transform: translateX(-50%) rotate(45deg);
+  border-radius: 3px;
+}
+
+.pet-stage {
+  position: relative;
+  width: clamp(240px, 42vw, 350px);
+  height: clamp(240px, 42vw, 350px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  user-select: none;
+}
+
+.pet-motion {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 88%;
+  will-change: transform;
+}
+
+.pet-sprite {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: 0;
+  transform: scale(0.96);
+  transition: opacity 0.36s ease, transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+  filter: drop-shadow(0 14px 18px rgba(0, 0, 0, 0.14));
+}
+
+.pet-sprite.active {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.pet-shadow {
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  width: 64%;
+  height: 24px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.22);
+  filter: blur(6px);
+  z-index: -1;
+  transition: transform 0.3s ease, opacity 0.3s ease;
+}
+
+/* Body-level motion per state (works on ANY user drawing!) */
+body[data-emotion="sleeping"] .pet-motion {
+  animation: motionSleep 3.8s ease-in-out infinite;
+}
+
+body[data-emotion="waking"] .pet-motion {
+  animation: motionWake 2.4s ease-in-out infinite;
+}
+
+body[data-emotion="happy"] .pet-motion {
+  animation: motionHappy 0.85s ease-in-out infinite;
+}
+
+body[data-emotion="excited"] .pet-motion {
+  animation: motionExcited 0.52s cubic-bezier(0.36, 0, 0.2, 1) infinite;
+}
+
+body[data-emotion="excited"] .pet-shadow {
+  animation: shadowJump 0.52s cubic-bezier(0.36, 0, 0.2, 1) infinite;
+}
+
+@keyframes motionSleep {
+  0%, 100% { transform: translateY(6px) scale(1, 0.99); }
+  50% { transform: translateY(2px) scale(1.02, 1.03); }
+}
+
+@keyframes motionWake {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  30% { transform: translateY(-8px) rotate(-2deg); }
+  65% { transform: translateY(-4px) rotate(2deg); }
+}
+
+@keyframes motionHappy {
+  0%, 100% { transform: translateY(0) scale(1, 1); }
+  50% { transform: translateY(-10px) scale(1.02, 0.98); }
+}
+
+@keyframes motionExcited {
+  0%, 100% { transform: translateY(0) scale(1.06, 0.92); }
+  45% { transform: translateY(-34px) scale(0.96, 1.06); }
+  75% { transform: translateY(-6px) scale(1.03, 0.96); }
+}
+
+@keyframes shadowJump {
+  0%, 100% { transform: translateX(-50%) scale(1.06); opacity: 0.28; }
+  45% { transform: translateX(-50%) scale(0.68); opacity: 0.14; }
+}
+
+/* Floating particles around pet */
+.particles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+body[data-emotion="happy"] .particles { opacity: 0.65; }
+body[data-emotion="excited"] .particles { opacity: 1; }
+
+.particle {
+  position: absolute;
+  font-size: 1.45rem;
+  animation: floatUp 2.2s ease-out infinite;
+}
+
+.p1 { left: 22%; top: 52%; animation-delay: 0s; }
+.p2 { right: 22%; top: 44%; animation-delay: 0.4s; }
+.p3 { left: 30%; top: 32%; animation-delay: 0.9s; }
+.p4 { right: 28%; top: 28%; animation-delay: 1.3s; }
+.p5 { left: 50%; top: 22%; animation-delay: 1.7s; }
+
+@keyframes floatUp {
+  0% { opacity: 0; transform: translateY(18px) scale(0.6); }
+  25% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-58px) scale(1.15); }
+}
+
+/* =========================================================
+   SUBTLE HARDWARE STATUS STRIP
+   ========================================================= */
+.hardware-strip {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.hw-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(12px);
+  font-size: 0.83rem;
+  font-weight: 700;
+}
+
+.hw-led {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #4f86ff;
+  box-shadow: 0 0 10px #4f86ff;
+}
+
+.hw-led.flash-slow {
+  animation: ledBlink 0.7s steps(2, start) infinite;
+}
+
+.hw-led.flash-fast {
+  animation: ledBlink 0.22s steps(2, start) infinite;
+}
+
+@keyframes ledBlink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.22; }
+}
+
+/* =========================================================
+   INTERACTIVE PREVIEW / SIMULATION DOCK
+   ========================================================= */
+.sim-dock {
+  width: 100%;
+  max-width: 660px;
+  border-radius: 22px;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(16px);
+  padding: 12px 18px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+}
+
+.sim-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.sim-title {
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: var(--text-soft);
+}
+
+.sim-toggle {
+  border: none;
+  background: transparent;
+  color: var(--text-main);
+  font-family: var(--font-body);
+  font-size: 0.82rem;
+  font-weight: 800;
+  cursor: pointer;
+  text-decoration: underline;
+  opacity: 0.85;
+}
+
+.sim-body {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sim-body[hidden] {
+  display: none;
+}
+
+.sim-slider-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sim-end {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-soft);
+  white-space: nowrap;
+}
+
+#simSlider {
+  flex: 1;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.sim-presets {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.preset-btn {
+  padding: 8px 6px;
+  border-radius: 12px;
+  border: 1px solid var(--glass-border);
+  background: rgba(255, 255, 255, 0.14);
+  color: var(--text-main);
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.2s ease;
+}
+
+.preset-btn:hover {
+  transform: translateY(-1px);
+  background: rgba(255, 255, 255, 0.26);
+}
+
+.preset-btn.active {
+  background: var(--accent);
+  color: #ffffff;
+  border-color: transparent;
+}
+
+/* =========================================================
+   CUSTOMIZATION MODAL
+   ========================================================= */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgba(15, 23, 42, 0.58);
+  backdrop-filter: blur(8px);
+  display: grid;
+  place-items: center;
+  padding: 18px;
+}
+
+.modal-backdrop[hidden] {
+  display: none;
+}
+
+.modal-card {
+  width: 100%;
+  max-width: 560px;
+  max-height: 92vh;
+  overflow-y: auto;
+  border-radius: 28px;
+  background: #ffffff;
+  color: #1e293b;
+  padding: 24px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.modal-header h2 {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+}
+
+.modal-subtitle {
+  font-size: 0.88rem;
+  color: #64748b;
+  margin-top: 2px;
+}
+
+.close-btn {
+  background: #f1f5f9;
+  color: #334155;
+  border-color: #e2e8f0;
+}
+
+.preview-box {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #f8fafc, #eff6ff);
+  border: 1px solid #e2e8f0;
+}
+
+.preview-stage {
+  width: 112px;
+  height: 112px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 18px;
+  background: #ffffff;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+}
+
+.preview-stage img {
+  width: 96px;
+  height: 96px;
+  object-fit: contain;
+}
+
+.preview-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.preview-name {
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+
+.preview-tagline {
+  font-size: 0.86rem;
+  color: #64748b;
+}
+
+.preview-emotions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.mini-pill {
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #334155;
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.mini-pill.active {
+  background: #0f172a;
+  color: #ffffff;
+  border-color: #0f172a;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.form-group label {
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: #334155;
+}
+
+.name-input-row {
+  display: flex;
+  gap: 8px;
+}
+
+#petNameInput {
+  flex: 1;
+  padding: 11px 14px;
+  border-radius: 14px;
+  border: 2px solid #e2e8f0;
+  font-family: var(--font-body);
+  font-size: 1rem;
+  font-weight: 700;
+  color: #0f172a;
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+
+#petNameInput:focus {
+  border-color: #10b981;
+}
+
+.btn-subtle {
+  padding: 0 14px;
+  border-radius: 14px;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  color: #475569;
+  font-family: var(--font-body);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.pet-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.pet-category-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pet-category-title {
+  font-family: var(--font-display);
+  font-size: 0.96rem;
+  font-weight: 600;
+  color: #475569;
+  letter-spacing: 0.01em;
+}
+
+.pet-category-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.pet-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 8px;
+  border-radius: 18px;
+  border: 2px solid #e2e8f0;
+  background: #f8fafc;
+  cursor: pointer;
+  text-align: center;
+  transition: transform 0.16s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+.pet-card:hover {
+  transform: translateY(-2px);
+}
+
+.pet-card.selected {
+  border-color: #10b981;
+  background: #ecfdf5;
+  box-shadow: 0 8px 20px rgba(16, 185, 129, 0.16);
+}
+
+.pet-card img {
+  width: 72px;
+  height: 72px;
+  object-fit: contain;
+}
+
+.pet-card-name {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.98rem;
+  color: #0f172a;
+}
+
+.pet-card-species {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #64748b;
+}
+
+.modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 6px;
+}
+
+.save-hint {
+  font-size: 0.82rem;
+  color: #64748b;
+  font-weight: 600;
+}
+
+/* Toast */
+.toast {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 80;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: #0f172a;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.88rem;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
+}
+
+/* =========================================================
+   RESPONSIVE MOBILE LAYOUT
+   ========================================================= */
+@media (max-width: 640px) {
+  .topbar {
+    padding: 14px 16px 6px;
+  }
+
+  .btn {
+    padding: 8px 12px;
+    font-size: 0.84rem;
+  }
+
+  .sim-presets {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .preview-box {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .preview-emotions {
+    justify-content: center;
+  }
+
+  .pet-category-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

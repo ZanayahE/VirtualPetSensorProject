@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+<!-- TEMPORARY placeholder art: Biscuit / excited. Replace this file with your own drawing any time. -->
+<style>
+.o{stroke:#4A3426;stroke-width:5;stroke-linejoin:round;stroke-linecap:round}
+.tail{transform-origin:286px 312px;animation:wag .14s linear infinite alternate}
+@keyframes wag{from{transform:rotate(-26deg)}to{transform:rotate(30deg)}}
+.head{transform-origin:200px 240px;animation:tilt .6s ease-in-out infinite alternate}
+@keyframes tilt{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+.earL{transform-origin:142px 92px;animation:flapL .31s ease-in-out infinite alternate}
+.earR{transform-origin:258px 92px;animation:flapR .31s ease-in-out infinite alternate}
+@keyframes flapL{from{transform:rotate(6deg)}to{transform:rotate(32deg)}}
+@keyframes flapR{from{transform:rotate(-6deg)}to{transform:rotate(-32deg)}}
+.tongue{transform-origin:200px 210px;animation:pant .25s ease-in-out infinite alternate}
+@keyframes pant{from{transform:scaleY(.9)}to{transform:scaleY(1.15)}}
+.spark{transform-box:fill-box;transform-origin:center;animation:twinkle 1s ease-in-out infinite}
+.s2{animation-delay:.33s}.s3{animation-delay:.66s}
+@keyframes twinkle{0%,100%{transform:scale(.4) rotate(0);opacity:.2}50%{transform:scale(1.1) rotate(45deg);opacity:1}}
+.heart{opacity:0;animation:rise 1.8s ease-out infinite}
+.h2{animation-delay:.6s}.h3{animation-delay:1.2s}
+@keyframes rise{0%{opacity:0;transform:translate(0,10px) scale(.5)}25%{opacity:1}100%{opacity:0;transform:translate(0,-70px) scale(1.1)}}
+</style>
+<g transform="translate(60 80)"><g class="heart"><path class="o" fill="#FF6B8A" stroke-width="3" d="M0 -5 C -6 -16, -20 -8, -12 4 L 0 14 L 12 4 C 20 -8, 6 -16, 0 -5 Z"/></g></g>
+<g transform="translate(345 120)"><g class="heart h2"><path class="o" fill="#FF6B8A" stroke-width="3" d="M0 -5 C -6 -16, -20 -8, -12 4 L 0 14 L 12 4 C 20 -8, 6 -16, 0 -5 Z"/></g></g>
+<g transform="translate(330 40)"><g class="heart h3"><path class="o" fill="#FF6B8A" stroke-width="3" d="M0 -5 C -6 -16, -20 -8, -12 4 L 0 14 L 12 4 C 20 -8, 6 -16, 0 -5 Z"/></g></g>
+<g class="tail"><path class="o" fill="#F2B766" d="M282 300 C 320 290, 345 260, 350 222 C 352 206, 370 208, 369 225 C 366 270, 330 312, 290 324 Z"/></g>
+<ellipse class="o" fill="#F2B766" cx="128" cy="334" rx="42" ry="28"/>
+<ellipse class="o" fill="#F2B766" cx="272" cy="334" rx="42" ry="28"/>
+<path class="o" fill="#F2B766" d="M120 338 C 104 262, 140 205, 200 205 C 260 205, 296 262, 280 338 Z"/>
+<path fill="#FFF3DF" d="M165 336 C 158 286, 175 246, 200 246 C 225 246, 242 286, 235 336 Z"/>
+<rect class="o" fill="#F2B766" x="150" y="286" width="36" height="68" rx="18"/>
+<rect class="o" fill="#F2B766" x="214" y="286" width="36" height="68" rx="18"/>
+<path class="o" fill="none" d="M162 354 v-9 M175 354 v-9 M226 354 v-9 M239 354 v-9"/>
+<path class="o" fill="#E8505B" d="M143 232 Q 200 260 257 232 L 259 247 Q 200 276 141 247 Z"/>
+<circle class="o" fill="#FFD25A" cx="200" cy="268" r="10"/>
+<g class="head">
+  <ellipse class="o" fill="#F2B766" cx="200" cy="150" rx="100" ry="88"/>
+  <ellipse fill="#C47A35" opacity=".45" cx="243" cy="138" rx="30" ry="26"/>
+  <ellipse class="o" fill="#FFF3DF" cx="200" cy="194" rx="52" ry="38"/>
+  <ellipse fill="#4A3426" cx="157" cy="140" rx="20" ry="22"/><circle fill="#fff" cx="164" cy="131" r="7.5"/><circle fill="#fff" cx="150" cy="149" r="3.5"/>
+  <ellipse fill="#4A3426" cx="243" cy="140" rx="20" ry="22"/><circle fill="#fff" cx="250" cy="131" r="7.5"/><circle fill="#fff" cx="236" cy="149" r="3.5"/>
+  <path class="o" fill="none" d="M136 108 q18 -12 36 -4 M228 104 q18 -8 36 4"/>
+  <ellipse fill="#FF6F8E" opacity=".7" cx="132" cy="186" rx="18" ry="10"/>
+  <ellipse fill="#FF6F8E" opacity=".7" cx="268" cy="186" rx="18" ry="10"/>
+  <path class="o" fill="#8A2E3B" d="M166 194 Q 200 256 234 194 Q 200 210 166 194 Z"/>
+  <g class="tongue"><path class="o" fill="#FF7A8A" d="M185 212 Q 183 252 200 255 Q 217 252 215 212 Z"/><path stroke="#E0566A" stroke-width="3" stroke-linecap="round" d="M200 218 v22"/></g>
+  <ellipse fill="#3A2A22" cx="200" cy="176" rx="17" ry="12"/>
+  <ellipse fill="#fff" opacity=".55" cx="194" cy="172" rx="5" ry="3"/>
+  <g class="earL"><path class="o" fill="#C47A35" d="M138 82 C 95 70, 62 115, 72 185 C 76 212, 108 214, 118 190 C 126 160, 136 125, 150 100 Z"/></g>
+  <g class="earR"><path class="o" fill="#C47A35" d="M262 82 C 305 70, 338 115, 328 185 C 324 212, 292 214, 282 190 C 274 160, 264 125, 250 100 Z"/></g>
+</g>
+<g transform="translate(70 40)"><g class="spark"><path class="o" stroke-width="3" fill="#FFD25A" d="M0 -14 L4 -4 L14 0 L4 4 L0 14 L-4 4 L-14 0 L-4 -4 Z"/></g></g>
+<g transform="translate(300 60)"><g class="spark s2"><path class="o" stroke-width="3" fill="#FFD25A" d="M0 -14 L4 -4 L14 0 L4 4 L0 14 L-4 4 L-14 0 L-4 -4 Z"/></g></g>
+<g transform="translate(40 230)"><g class="spark s3"><path class="o" stroke-width="3" fill="#FFD25A" d="M0 -14 L4 -4 L14 0 L4 4 L0 14 L-4 4 L-14 0 L-4 -4 Z"/></g></g>
+</svg>

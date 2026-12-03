@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+<!-- TEMPORARY placeholder art: Luna (Cat) / excited. Replace this file with your own drawing any time. -->
+<style>
+.o{stroke:#222433;stroke-width:5;stroke-linejoin:round;stroke-linecap:round}
+.tail{transform-origin:280px 318px;animation:sway .16s linear infinite alternate}
+@keyframes sway{from{transform:rotate(-24deg)}to{transform:rotate(26deg)}}
+.head{transform-origin:200px 236px;animation:tilt .55s ease-in-out infinite alternate}
+@keyframes tilt{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+.earL{transform-origin:146px 96px;animation:flapL .32s ease-in-out infinite alternate}
+.earR{transform-origin:254px 96px;animation:flapR .32s ease-in-out infinite alternate}
+@keyframes flapL{from{transform:rotate(-4deg)}to{transform:rotate(12deg)}}
+@keyframes flapR{from{transform:rotate(4deg)}to{transform:rotate(-12deg)}}
+.spark{transform-box:fill-box;transform-origin:center;animation:twinkle 1s ease-in-out infinite}
+.s2{animation-delay:.33s}.s3{animation-delay:.66s}
+@keyframes twinkle{0%,100%{transform:scale(.4) rotate(0);opacity:.2}50%{transform:scale(1.1) rotate(45deg);opacity:1}}
+.heart{opacity:0;animation:rise 1.8s ease-out infinite}
+.h2{animation-delay:.6s}.h3{animation-delay:1.2s}
+@keyframes rise{0%{opacity:0;transform:translate(0,10px) scale(.5)}25%{opacity:1}100%{opacity:0;transform:translate(0,-70px) scale(1.1)}}
+</style>
+<g transform="translate(60 80)"><g class="heart"><path class="o" fill="#FF6B8A" stroke-width="3" d="M0 -5 C -6 -16, -20 -8, -12 4 L 0 14 L 12 4 C 20 -8, 6 -16, 0 -5 Z"/></g></g>
+<g transform="translate(345 120)"><g class="heart h2"><path class="o" fill="#FF6B8A" stroke-width="3" d="M0 -5 C -6 -16, -20 -8, -12 4 L 0 14 L 12 4 C 20 -8, 6 -16, 0 -5 Z"/></g></g>
+<g transform="translate(330 40)"><g class="heart h3"><path class="o" fill="#FF6B8A" stroke-width="3" d="M0 -5 C -6 -16, -20 -8, -12 4 L 0 14 L 12 4 C 20 -8, 6 -16, 0 -5 Z"/></g></g>
+<g class="tail"><path class="o" fill="#575B72" d="M278 312 C 324 304, 356 264, 344 212 C 338 188, 360 180, 366 204 C 378 264, 340 322, 286 332 Z"/></g>
+<ellipse class="o" fill="#575B72" cx="132" cy="336" rx="38" ry="26"/>
+<ellipse class="o" fill="#575B72" cx="268" cy="336" rx="38" ry="26"/>
+<path class="o" fill="#575B72" d="M126 340 C 114 266, 146 212, 200 212 C 254 212, 286 266, 274 340 Z"/>
+<path fill="#E4E6F2" d="M168 338 C 162 290, 178 250, 200 250 C 222 250, 238 290, 232 338 Z"/>
+<rect class="o" fill="#575B72" x="154" y="290" width="32" height="64" rx="16"/>
+<rect class="o" fill="#575B72" x="214" y="290" width="32" height="64" rx="16"/>
+<ellipse fill="#E4E6F2" cx="170" cy="346" rx="13" ry="8"/>
+<ellipse fill="#E4E6F2" cx="230" cy="346" rx="13" ry="8"/>
+<path class="o" fill="#9B6BFF" d="M146 234 Q 200 258 254 234 L 256 248 Q 200 272 144 248 Z"/>
+<circle class="o" fill="#FFD25A" cx="200" cy="268" r="10"/>
+<g class="head">
+  <g class="earL">
+    <path class="o" fill="#575B72" d="M162 96 L 118 38 L 104 114 Z"/>
+    <path fill="#FFB4C2" d="M150 92 L 122 54 L 115 104 Z"/>
+  </g>
+  <g class="earR">
+    <path class="o" fill="#575B72" d="M238 96 L 282 38 L 296 114 Z"/>
+    <path fill="#FFB4C2" d="M250 92 L 278 54 L 285 104 Z"/>
+  </g>
+  <ellipse class="o" fill="#575B72" cx="200" cy="154" rx="96" ry="80"/>
+  <ellipse fill="#34374A" opacity=".35" cx="242" cy="140" rx="28" ry="22"/>
+  <path stroke="#34374A" stroke-width="5" stroke-linecap="round" fill="none" d="M186 82 v16 M200 78 v20 M214 82 v16"/>
+  <ellipse fill="#E4E6F2" cx="200" cy="188" rx="48" ry="32"/>
+  <!-- Huge starry excited cat eyes -->
+  <ellipse fill="#222433" cx="157" cy="142" rx="20" ry="22"/><circle fill="#fff" cx="164" cy="133" r="7.5"/><circle fill="#fff" cx="150" cy="151" r="3.5"/>
+  <ellipse fill="#222433" cx="243" cy="142" rx="20" ry="22"/><circle fill="#fff" cx="250" cy="133" r="7.5"/><circle fill="#fff" cx="236" cy="151" r="3.5"/>
+  <ellipse fill="#FF6F8E" opacity=".72" cx="128" cy="180" rx="17" ry="10"/>
+  <ellipse fill="#FF6F8E" opacity=".72" cx="272" cy="180" rx="17" ry="10"/>
+  <!-- Big happy meow mouth -->
+  <path class="o" fill="#8A2E3B" d="M172 190 Q 200 242 228 190 Q 200 204 172 190 Z"/>
+  <path fill="#FF7A8A" d="M185 204 Q 200 228 215 204 Z"/>
+  <path class="o" fill="#FF8DA1" stroke-width="3.5" d="M190 172 L 210 172 L 200 183 Z"/>
+  <path class="o" stroke-width="3.5" fill="none" d="M124 170 l-34 -6 M122 182 l-36 2 M126 194 l-32 10 M276 170 l34 -6 M278 182 l36 2 M274 194 l32 10"/>
+</g>
+<g transform="translate(70 40)"><g class="spark"><path class="o" stroke-width="3" fill="#FFD25A" d="M0 -14 L4 -4 L14 0 L4 4 L0 14 L-4 4 L-14 0 L-4 -4 Z"/></g></g>
+<g transform="translate(300 60)"><g class="spark s2"><path class="o" stroke-width="3" fill="#FFD25A" d="M0 -14 L4 -4 L14 0 L4 4 L0 14 L-4 4 L-14 0 L-4 -4 Z"/></g></g>
+<g transform="translate(40 230)"><g class="spark s3"><path class="o" stroke-width="3" fill="#FFD25A" d="M0 -14 L4 -4 L14 0 L4 4 L0 14 L-4 4 L-14 0 L-4 -4 Z"/></g></g>
+</svg>

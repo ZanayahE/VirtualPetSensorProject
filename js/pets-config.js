@@ -1,0 +1,198 @@
+/**
+ * PET ASSET CONFIGURATION (Single Source of Truth)
+ * ------------------------------------------------
+ * How to replace the temporary art with your own drawings:
+ *   1. Drop your PNG, SVG, GIF, or WebP files into `web/assets/pets/<pet-id>/`.
+ *   2. Either keep the same filenames (sleeping, waking, happy, excited)
+ *      OR update the file paths below.
+ *
+ * How to add a brand new pet (e.g. a cat, bunny, or another puppy):
+ *   1. Create a folder `web/assets/pets/<new-pet-id>/` with 4 emotion images.
+ *   2. Add a new object to `PET_CATALOG` below.
+ *   That's it — the UI, animations, preview, and ESP32 sensor logic all update automatically!
+ */
+
+window.PawPulse = window.PawPulse || {};
+
+(function (ns) {
+  const EMOTION_STATES = {
+    SLEEPING: 'sleeping',
+    WAKING: 'waking',
+    HAPPY: 'happy',
+    EXCITED: 'excited',
+  };
+
+  const EMOTION_META = {
+    sleeping: {
+      id: 'sleeping',
+      label: 'Sleeping',
+      hearts: 1,
+      ledLabel: 'Blue LED',
+      ledColor: '#4f86ff',
+      buzzerLabel: 'Quiet',
+      messages: [
+        'Shh... dreaming about treats.',
+        'Snoozing peacefully. Come closer to say hi!',
+        'Zzz... waiting for a friend.',
+      ],
+      leavingMessage: 'Aw, bye for now... curling back up for a nap.',
+    },
+    waking: {
+      id: 'waking',
+      label: 'Waking Up',
+      hearts: 2,
+      ledLabel: 'Green LED',
+      ledColor: '#34d399',
+      buzzerLabel: 'Quiet',
+      messages: [
+        'Ooh? Who is there?!',
+        'Ears perked up — someone is coming!',
+        'Stretching awake to greet you!',
+      ],
+      leavingMessage: 'Hey, where are you going?',
+    },
+    happy: {
+      id: 'happy',
+      label: 'Happy',
+      hearts: 4,
+      ledLabel: 'Green LED Flashing',
+      ledColor: '#22c55e',
+      buzzerLabel: 'Gentle Happy Chirp',
+      messages: [
+        'Tail wagging! So glad you came over!',
+        'Happy little chirps! Come even closer!',
+        'Best day ever — pets please!',
+      ],
+      leavingMessage: 'Wait, come back! I still want to play!',
+    },
+    excited: {
+      id: 'excited',
+      label: 'Super Excited',
+      hearts: 5,
+      ledLabel: 'Green LED Rapid Flash',
+      ledColor: '#10b981',
+      buzzerLabel: 'Happy Bark!',
+      messages: [
+        'ARF ARF!! Peak happiness unlocked!!',
+        'Jumping for joy — you are right here!!',
+        'Maximum tail wagging overdrive!!',
+      ],
+      leavingMessage: 'Don’t go too far!',
+    },
+  };
+
+  const PET_CATALOG = [
+    {
+      id: 'biscuit',
+      species: 'Puppy',
+      category: 'Puppies',
+      categoryIcon: '🐶',
+      defaultName: 'Biscuit',
+      tagline: 'Golden, goofy & loves belly rubs',
+      accentColor: '#f59e0b',
+      badgeColor: '#fef3c7',
+      // Map each emotional state to its artwork file
+      assets: {
+        sleeping: './assets/pets/biscuit/sleeping.svg',
+        waking: './assets/pets/biscuit/waking.svg',
+        happy: './assets/pets/biscuit/happy.svg',
+        excited: './assets/pets/biscuit/excited.svg',
+      },
+    },
+    {
+      id: 'mocha',
+      species: 'Puppy',
+      category: 'Puppies',
+      categoryIcon: '🐶',
+      defaultName: 'Mocha',
+      tagline: 'Cozy chocolate pup with big zoomies',
+      accentColor: '#9a5b3c',
+      badgeColor: '#f5e6dc',
+      assets: {
+        sleeping: './assets/pets/mocha/sleeping.svg',
+        waking: './assets/pets/mocha/waking.svg',
+        happy: './assets/pets/mocha/happy.svg',
+        excited: './assets/pets/mocha/excited.svg',
+      },
+    },
+    {
+      id: 'pepper',
+      species: 'Puppy',
+      category: 'Puppies',
+      categoryIcon: '🐶',
+      defaultName: 'Pepper',
+      tagline: 'Playful spotted pup who barks at joy',
+      accentColor: '#475569',
+      badgeColor: '#e2e8f0',
+      assets: {
+        sleeping: './assets/pets/pepper/sleeping.svg',
+        waking: './assets/pets/pepper/waking.svg',
+        happy: './assets/pets/pepper/happy.svg',
+        excited: './assets/pets/pepper/excited.svg',
+      },
+    },
+    {
+      id: 'mochi',
+      species: 'Cat',
+      category: 'Cats',
+      categoryIcon: '🐱',
+      defaultName: 'Mochi',
+      tagline: 'Warm ginger tabby who purrs super loud',
+      accentColor: '#ea8c38',
+      badgeColor: '#ffedd5',
+      assets: {
+        sleeping: './assets/pets/mochi/sleeping.svg',
+        waking: './assets/pets/mochi/waking.svg',
+        happy: './assets/pets/mochi/happy.svg',
+        excited: './assets/pets/mochi/excited.svg',
+      },
+    },
+    {
+      id: 'luna',
+      species: 'Cat',
+      category: 'Cats',
+      categoryIcon: '🐱',
+      defaultName: 'Luna',
+      tagline: 'Cozy midnight kitty with starry eyes',
+      accentColor: '#7c5cff',
+      badgeColor: '#ede9fe',
+      assets: {
+        sleeping: './assets/pets/luna/sleeping.svg',
+        waking: './assets/pets/luna/waking.svg',
+        happy: './assets/pets/luna/happy.svg',
+        excited: './assets/pets/luna/excited.svg',
+      },
+    },
+    {
+      id: 'clover',
+      species: 'Cat',
+      category: 'Cats',
+      categoryIcon: '🐱',
+      defaultName: 'Clover',
+      tagline: 'Sweet cream-and-caramel kitty full of charm',
+      accentColor: '#e85d75',
+      badgeColor: '#ffe4e6',
+      assets: {
+        sleeping: './assets/pets/clover/sleeping.svg',
+        waking: './assets/pets/clover/waking.svg',
+        happy: './assets/pets/clover/happy.svg',
+        excited: './assets/pets/clover/excited.svg',
+      },
+    },
+  ];
+
+  function getPetById(id) {
+    return PET_CATALOG.find((pet) => pet.id === id) || PET_CATALOG[0];
+  }
+
+  function getPetAssetUrl(petId, state) {
+    const pet = getPetById(petId);
+    return pet.assets[state] || pet.assets.sleeping;
+  }
+
+  ns.EMOTION_STATES = EMOTION_STATES;
+  ns.EMOTION_META = EMOTION_META;
+  ns.PET_CATALOG = PET_CATALOG;
+  ns.getPetById = getPetById;
+  ns.getPetAssetUrl = getPetAssetUrl;
+})(window.PawPulse);
