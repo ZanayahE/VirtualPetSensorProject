@@ -128,6 +128,22 @@
           <span id="distanceText">Waiting for sensor</span>
         </div>
       </div>
+
+      <!-- Live Distance History Trail (collapsible) -->
+      <button id="openTrailBtn" class="trail-reopen-btn" type="button" hidden title="Show Distance Trail">
+        🐾 Trail
+      </button>
+
+      <aside class="history-trail" id="historyTrail" aria-label="Distance history trail">
+        <div class="trail-header">
+          <span class="trail-title">🐾 Distance Trail</span>
+          <div class="trail-actions">
+            <button id="clearTrailBtn" class="trail-clear" type="button" title="Clear trail">Clear</button>
+            <button id="closeTrailBtn" class="trail-close" type="button" title="Hide trail" aria-label="Hide trail">✕</button>
+          </div>
+        </div>
+        <ul class="trail-list" id="trailList" aria-live="polite"></ul>
+      </aside>
     </section>
 
     <!-- Unobtrusive Interactive Test / Preview Bar -->

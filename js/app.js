@@ -35,6 +35,7 @@
               ? parsed.petName.trim()
               : pet.defaultName,
           treatsFed: typeof parsed.treatsFed === 'number' && parsed.treatsFed >= 0 ? parsed.treatsFed : 0,
+          trailHidden: Boolean(parsed.trailHidden),
         };
       }
     } catch {
@@ -45,6 +46,7 @@
       accessoryId: 'none',
       petName: PET_CATALOG[0].defaultName,
       treatsFed: 0,
+      trailHidden: false,
     };
   }
 
@@ -65,6 +67,9 @@
   let isSimulatedError = false;
   let isFeedingCooldown = false;
   let lastValidResult = null;
+  const MAX_TRAIL_ITEMS = 5;
+  const trailEntries = [];
+  let lastTrailKey = '';
   let watchdogTimer = null;
   let heartbeatTimer = null;
   let toastTimer = null;
@@ -120,6 +125,11 @@
     treatCountText: document.getElementById('treatCountText'),
     flyingTreat: document.getElementById('flyingTreat'),
     treatBurst: document.getElementById('treatBurst'),
+    historyTrail: document.getElementById('historyTrail'),
+    trailList: document.getElementById('trailList'),
+    clearTrailBtn: document.getElementById('clearTrailBtn'),
+    closeTrailBtn: document.getElementById('closeTrailBtn'),
+    openTrailBtn: document.getElementById('openTrailBtn'),
   };
 
   // ---------------------------------------------------------
@@ -202,6 +212,106 @@
   }
 
   // ---------------------------------------------------------
+  // Live Distance History Trail
+  // ---------------------------------------------------------
+  function getPetEmoji(state) {
+    const pet = getPetById(prefs.petId);
+    if (pet.species === 'Cat') {
+      return state === EMOTION_STATES.EXCITED ? '😼' : '🐱';
+    }
+    return '🐶';
+  }
+
+  function pushTrail(text, cmTag = '', dedupeKey = text) {
+    if (!els.trailList) return;
+    if (dedupeKey && dedupeKey === lastTrailKey) return;
+    lastTrailKey = dedupeKey;
+
+    trailEntries.push({ text, cmTag });
+    if (trailEntries.length > MAX_TRAIL_ITEMS) {
+      trailEntries.shift();
+    }
+    renderTrail();
+  }
+
+  function renderTrail() {
+    if (!els.trailList) return;
+    els.trailList.innerHTML = '';
+    const total = trailEntries.length;
+    trailEntries.forEach((entry, idx) => {
+      const age = total - 1 - idx; // 0 = newest (bottom), higher = older (top)
+      const li = document.createElement('li');
+      li.className = `trail-item age-${Math.min(age, 4)}`;
+      li.innerHTML = `
+        <span>${entry.text}</span>
+        ${entry.cmTag ? `<span class="trail-cm">${entry.cmTag}</span>` : ''}
+      `;
+      els.trailList.appendChild(li);
+    });
+  }
+
+  function recordEmotionTrail(result) {
+    const state = result.state;
+    const cm = Math.round(result.smoothedCm);
+    const cmLabel = cm >= 80 ? '>50 cm' : `${cm} cm`;
+    const petIcon = getPetEmoji(state);
+
+    if (result.direction === 'leaving') {
+      if (state === EMOTION_STATES.SLEEPING) {
+        pushTrail('👋 visitor left', '', 'left');
+        pushTrail(`💤 ${prefs.petName} sleeping`, cmLabel, 'state:sleeping');
+      } else if (state === EMOTION_STATES.WAKING) {
+        pushTrail('👤 stepping back...', cmLabel, 'back:waking');
+      } else if (state === EMOTION_STATES.HAPPY) {
+        pushTrail('👤 moving back a bit', cmLabel, 'back:happy');
+      }
+      return;
+    }
+
+    // Approaching / initial states
+    if (state === EMOTION_STATES.SLEEPING) {
+      pushTrail(`💤 ${prefs.petName} sleeping`, cmLabel, 'state:sleeping');
+    } else if (state === EMOTION_STATES.WAKING) {
+      pushTrail('👤 approaching...', cmLabel, 'approach:waking');
+      pushTrail(`${petIcon} ${prefs.petName} is awake!`, '', 'state:waking');
+    } else if (state === EMOTION_STATES.HAPPY) {
+      pushTrail('👤 getting closer!', cmLabel, 'approach:happy');
+      pushTrail(`${petIcon} HAPPY!`, '', 'state:happy');
+    } else if (state === EMOTION_STATES.EXCITED) {
+      pushTrail('👤 very close!', cmLabel, 'approach:excited');
+      pushTrail(`${petIcon} SUPER EXCITED!`, '', 'state:excited');
+    }
+  }
+
+  function applyTrailVisibility() {
+    if (!els.historyTrail || !els.openTrailBtn) return;
+    els.historyTrail.hidden = Boolean(prefs.trailHidden);
+    els.openTrailBtn.hidden = !prefs.trailHidden;
+  }
+
+  els.closeTrailBtn?.addEventListener('click', () => {
+    prefs.trailHidden = true;
+    savePrefs(prefs);
+    applyTrailVisibility();
+  });
+
+  els.openTrailBtn?.addEventListener('click', () => {
+    prefs.trailHidden = false;
+    savePrefs(prefs);
+    applyTrailVisibility();
+  });
+
+  els.clearTrailBtn?.addEventListener('click', () => {
+    trailEntries.length = 0;
+    lastTrailKey = '';
+    if (lastValidResult && !isDisconnectedError) {
+      recordEmotionTrail(lastValidResult);
+    } else {
+      renderTrail();
+    }
+  });
+
+  // ---------------------------------------------------------
   // Peak Happiness Reward Treat Logic
   // ---------------------------------------------------------
   function renderTreatCounter() {
@@ -278,6 +388,7 @@
       void els.treatBurst.offsetWidth;
       els.treatBurst.classList.add('pop');
       els.speechText.textContent = treat.reaction;
+      pushTrail(`${treat.emoji} fed ${treat.name}!`, '❤️ MAX', `treat:${Date.now()}`);
       showToast(`🎁 Fed ${prefs.petName} a ${treat.name}!`);
     }, 450);
 
@@ -340,6 +451,10 @@
       btn.classList.toggle('active', match);
     });
 
+    if (result.changed) {
+      recordEmotionTrail(result);
+    }
+
     updateTreatButtonState();
   }
 
@@ -400,6 +515,7 @@
 
     els.espStatusDot.className = 'status-dot error';
     els.simErrorBtn?.classList.add('active');
+    pushTrail('⚠️ connection lost!', '', 'error:disconnected');
     updateTreatButtonState();
 
     // Tell ESP32 to switch LED to red and silence buzzer if link is still writable
@@ -420,6 +536,7 @@
     if (isEspConnected) {
       els.espStatusDot.className = 'status-dot connected';
       serialBridge.send('PING\n');
+      pushTrail('✅ sensor reconnected!', '', 'status:reconnected');
     } else {
       els.espStatusDot.className = 'status-dot';
     }
@@ -733,8 +850,10 @@
   // ---------------------------------------------------------
   initHearts();
   renderTreatCounter();
+  applyTrailVisibility();
   applyPetIdentity();
   const initialResult = engine.setSimulatedDistance(65);
   lastValidResult = initialResult;
   applyEmotionResult(initialResult, { fromSensor: false });
+  recordEmotionTrail(initialResult);
 })(window.MyVirtualPet);
