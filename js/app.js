@@ -159,6 +159,7 @@
   function loadPetArtwork(petId) {
     const pet = getPetById(petId);
     document.body.dataset.species = pet.species;
+    document.body.dataset.pet = pet.id;
 
     els.sprites.forEach((img) => {
       const state = img.dataset.state;
@@ -642,6 +643,7 @@
     if (els.previewStage) {
       els.previewStage.dataset.previewEmotion = previewState;
       els.previewStage.dataset.previewSpecies = pet.species;
+      els.previewStage.dataset.previewPet = pet.id;
     }
     if (els.previewAccessoryImg) {
       if (acc.asset) {

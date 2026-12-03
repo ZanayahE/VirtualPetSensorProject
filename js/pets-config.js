@@ -125,20 +125,36 @@ window.MyVirtualPet = window.MyVirtualPet || {};
 
   const PET_CATALOG = [
     {
+      id: 'peanut',
+      species: 'Puppy',
+      category: 'Puppies',
+      categoryIcon: '🐶',
+      defaultName: 'Peanut',
+      tagline: 'Hand-drawn floppy-eared pup full of love',
+      accentColor: '#d99b66',
+      badgeColor: '#fef3c7',
+      assets: {
+        sleeping: './assets/pets/peanut/sleeping.png',
+        waking: './assets/pets/peanut/waking.png',
+        happy: './assets/pets/peanut/happy.png',
+        excited: './assets/pets/peanut/excited.png',
+      },
+    },
+    {
       id: 'biscuit',
       species: 'Puppy',
       category: 'Puppies',
       categoryIcon: '🐶',
       defaultName: 'Biscuit',
-      tagline: 'Golden, goofy & loves belly rubs',
-      accentColor: '#f59e0b',
+      tagline: 'Fluffy cream poodle pup who loves cuddles',
+      accentColor: '#d4a373',
       badgeColor: '#fef3c7',
       // Map each emotional state to its artwork file
       assets: {
-        sleeping: './assets/pets/biscuit/sleeping.svg',
-        waking: './assets/pets/biscuit/waking.svg',
-        happy: './assets/pets/biscuit/happy.svg',
-        excited: './assets/pets/biscuit/excited.svg',
+        sleeping: './assets/pets/biscuit/sleeping.png',
+        waking: './assets/pets/biscuit/waking.png',
+        happy: './assets/pets/biscuit/happy.png',
+        excited: './assets/pets/biscuit/excited.png',
       },
     },
     {
