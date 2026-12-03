@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+  <!-- Drawn-style accessory on 400x400 pet canvas: Sky Polka Bow -->
+  <g stroke="#243B55" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path fill="#3B82F6" d="M188 78 L170 108 L186 102 L195 112 L200 82 Z"/>
+    <path fill="#3B82F6" d="M212 78 L230 108 L214 102 L205 112 L200 82 Z"/>
+    <path fill="#60A5FA" d="M196 72 C172 42, 134 48, 140 76 C145 100, 176 96, 196 78 Z"/>
+    <path fill="#60A5FA" d="M204 72 C228 42, 266 48, 260 76 C255 100, 224 96, 204 78 Z"/>
+    <!-- Cute white polka dots -->
+    <circle fill="#FFFFFF" stroke="none" cx="158" cy="64" r="5"/>
+    <circle fill="#FFFFFF" stroke="none" cx="172" cy="80" r="4"/>
+    <circle fill="#FFFFFF" stroke="none" cx="242" cy="64" r="5"/>
+    <circle fill="#FFFFFF" stroke="none" cx="228" cy="80" r="4"/>
+    <rect fill="#3B82F6" x="188" y="60" width="24" height="26" rx="10"/>
+  </g>
+</svg>

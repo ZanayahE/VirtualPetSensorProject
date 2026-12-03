@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+  <!-- Drawn-style accessory on 400x400 pet canvas: Royal Gold Crown -->
+  <g stroke="#4A3219" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path fill="#FFD43B" d="M150 78 L142 36 L174 58 L200 26 L226 58 L258 36 L250 78 Z"/>
+    <rect fill="#FAB005" x="148" y="72" width="104" height="16" rx="7"/>
+    <!-- Crown tip pearls -->
+    <circle fill="#FFF3BF" cx="142" cy="33" r="6"/>
+    <circle fill="#FFF3BF" cx="200" cy="23" r="7"/>
+    <circle fill="#FFF3BF" cx="258" cy="33" r="6"/>
+    <!-- Jewels -->
+    <polygon fill="#FF4D6D" stroke-width="3.5" points="200,50 208,60 200,70 192,60"/>
+    <circle fill="#2EC4B6" stroke-width="3.5" cx="169" cy="63" r="5.5"/>
+    <circle fill="#2EC4B6" stroke-width="3.5" cx="231" cy="63" r="5.5"/>
+  </g>
+</svg>

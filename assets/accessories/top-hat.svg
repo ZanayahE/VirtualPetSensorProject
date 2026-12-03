@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+  <!-- Drawn-style accessory on 400x400 pet canvas: Dapper Top Hat -->
+  <g stroke="#1E2028" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Brim -->
+    <ellipse fill="#343846" cx="200" cy="80" rx="68" ry="13"/>
+    <!-- Cylinder -->
+    <path fill="#3F4454" d="M158 78 L152 24 Q200 16 248 24 L242 78 Z"/>
+    <!-- Satin ribbon band -->
+    <path fill="#E8505B" d="M156 64 Q200 70 244 64 L242 78 Q200 84 158 78 Z"/>
+    <!-- Gold buckle -->
+    <rect fill="#FFD43B" stroke-width="3.5" x="191" y="64" width="18" height="14" rx="3"/>
+    <!-- Highlight -->
+    <path stroke="#6B728E" stroke-width="4" fill="none" d="M166 32 L169 56"/>
+  </g>
+</svg>

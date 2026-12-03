@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+  <!-- Drawn-style accessory on 400x400 pet canvas: Pink Ribbon Bow -->
+  <g stroke="#4A2533" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Ribbon tails -->
+    <path fill="#E64980" d="M188 78 L170 108 L186 102 L195 112 L200 82 Z"/>
+    <path fill="#E64980" d="M212 78 L230 108 L214 102 L205 112 L200 82 Z"/>
+    <!-- Left bow loop -->
+    <path fill="#FF75A0" d="M196 72 C172 42, 134 48, 140 76 C145 100, 176 96, 196 78 Z"/>
+    <path fill="none" stroke="#E64980" stroke-width="4" d="M162 72 Q176 70 188 74"/>
+    <!-- Right bow loop -->
+    <path fill="#FF75A0" d="M204 72 C228 42, 266 48, 260 76 C255 100, 224 96, 204 78 Z"/>
+    <path fill="none" stroke="#E64980" stroke-width="4" d="M238 72 Q224 70 212 74"/>
+    <!-- Shine highlights -->
+    <ellipse fill="#FFB8D0" stroke="none" cx="160" cy="61" rx="9" ry="5" transform="rotate(-15 160 61)"/>
+    <ellipse fill="#FFB8D0" stroke="none" cx="240" cy="61" rx="9" ry="5" transform="rotate(15 240 61)"/>
+    <!-- Center knot -->
+    <rect fill="#FF5C8D" x="188" y="60" width="24" height="26" rx="10"/>
+  </g>
+</svg>

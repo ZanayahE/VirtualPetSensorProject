@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+  <!-- Drawn-style accessory on 400x400 pet canvas: Starry Wizard Hat -->
+  <g stroke="#231942" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Wide curved brim -->
+    <path fill="#4338CA" d="M126 82 Q200 66 274 82 Q238 98 200 96 Q162 98 126 82 Z"/>
+    <!-- Bent wizard cone -->
+    <path fill="#4F46E5" d="M154 80 C162 48, 178 22, 224 12 C214 30, 218 44, 246 80 Z"/>
+    <!-- Gold band -->
+    <path fill="#FBBF24" d="M153 72 Q200 80 247 72 L246 82 Q200 90 154 82 Z"/>
+    <!-- Little stars -->
+    <polygon fill="#FDE047" stroke="none" points="196,42 199,49 206,49 200,53 202,60 196,56 190,60 192,53 186,49 193,49"/>
+    <circle fill="#FDE047" stroke="none" cx="178" cy="60" r="3.5"/>
+    <circle fill="#FDE047" stroke="none" cx="216" cy="58" r="3"/>
+  </g>
+</svg>

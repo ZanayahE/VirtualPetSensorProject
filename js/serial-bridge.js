@@ -7,7 +7,7 @@
  * "The port is already open", and supports automatic reconnect when replugged.
  */
 
-window.PawPulse = window.PawPulse || {};
+window.MyVirtualPet = window.MyVirtualPet || {};
 
 (function (ns) {
   class Esp32SerialBridge {
@@ -224,4 +224,4 @@ window.PawPulse = window.PawPulse || {};
   }
 
   ns.Esp32SerialBridge = Esp32SerialBridge;
-})(window.PawPulse);
+})(window.MyVirtualPet);

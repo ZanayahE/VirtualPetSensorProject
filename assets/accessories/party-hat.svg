@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+  <!-- Drawn-style accessory on 400x400 pet canvas: Festive Party Hat -->
+  <g stroke="#3B2848" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Cone -->
+    <path fill="#A855F7" d="M156 80 L200 14 L244 80 Z"/>
+    <!-- Festive diagonal stripes -->
+    <path fill="#FDE047" d="M172 56 L213 34 L222 47 L164 68 Z"/>
+    <path fill="#38BDF8" d="M184 38 L204 20 L210 29 L177 48 Z"/>
+    <!-- Fluffy trim -->
+    <path fill="#FFF1F2" d="M150 80 Q162 72 175 80 Q188 72 200 80 Q212 72 225 80 Q238 72 250 80 Q246 90 200 90 Q154 90 150 80 Z"/>
+    <!-- Pom-pom -->
+    <circle fill="#FB7185" cx="200" cy="14" r="12"/>
+    <circle fill="#FFE4E6" stroke="none" cx="196" cy="10" r="3.5"/>
+  </g>
+</svg>

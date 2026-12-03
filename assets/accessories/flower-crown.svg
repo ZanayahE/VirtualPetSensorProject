@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+  <!-- Drawn-style accessory on 400x400 pet canvas: Daisy Flower Crown -->
+  <g stroke="#3A3028" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Vine & leaves -->
+    <path stroke="#38A169" stroke-width="7" fill="none" d="M136 84 Q200 62 264 84"/>
+    <ellipse fill="#48BB78" cx="142" cy="82" rx="12" ry="6" transform="rotate(-25 142 82)"/>
+    <ellipse fill="#48BB78" cx="258" cy="82" rx="12" ry="6" transform="rotate(25 258 82)"/>
+    <!-- Left pink blossom -->
+    <g transform="translate(164 75)">
+      <circle fill="#FF8FAB" cx="0" cy="-10" r="8"/>
+      <circle fill="#FF8FAB" cx="10" cy="-2" r="8"/>
+      <circle fill="#FF8FAB" cx="6" cy="9" r="8"/>
+      <circle fill="#FF8FAB" cx="-6" cy="9" r="8"/>
+      <circle fill="#FF8FAB" cx="-10" cy="-2" r="8"/>
+      <circle fill="#FFD43B" cx="0" cy="0" r="7"/>
+    </g>
+    <!-- Right blue blossom -->
+    <g transform="translate(236 75)">
+      <circle fill="#90CDF4" cx="0" cy="-10" r="8"/>
+      <circle fill="#90CDF4" cx="10" cy="-2" r="8"/>
+      <circle fill="#90CDF4" cx="6" cy="9" r="8"/>
+      <circle fill="#90CDF4" cx="-6" cy="9" r="8"/>
+      <circle fill="#90CDF4" cx="-10" cy="-2" r="8"/>
+      <circle fill="#FFD43B" cx="0" cy="0" r="7"/>
+    </g>
+    <!-- Center white daisy -->
+    <g transform="translate(200 68)">
+      <circle fill="#FFFFFF" cx="0" cy="-12" r="9"/>
+      <circle fill="#FFFFFF" cx="11" cy="-3" r="9"/>
+      <circle fill="#FFFFFF" cx="7" cy="10" r="9"/>
+      <circle fill="#FFFFFF" cx="-7" cy="10" r="9"/>
+      <circle fill="#FFFFFF" cx="-11" cy="-3" r="9"/>
+      <circle fill="#F6AD55" cx="0" cy="0" r="8"/>
+    </g>
+  </g>
+</svg>

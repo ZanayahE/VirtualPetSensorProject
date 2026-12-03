@@ -12,7 +12,7 @@
  *   That's it — the UI, animations, preview, and ESP32 sensor logic all update automatically!
  */
 
-window.PawPulse = window.PawPulse || {};
+window.MyVirtualPet = window.MyVirtualPet || {};
 
 (function (ns) {
   const EMOTION_STATES = {
@@ -232,9 +232,47 @@ window.PawPulse = window.PawPulse || {};
     return pet.assets[state] || pet.assets.sleeping;
   }
 
+  const TREAT_REWARDS = {
+    Puppy: [
+      { emoji: '🦴', name: 'Golden Bone', reaction: 'NOM NOM!! A Golden Bone?! Best human ever!!' },
+      { emoji: '🧁', name: 'Whipped Pup Cup', reaction: 'SLURP!! A Pup Cup?! Tail wagging at 1000%!!' },
+      { emoji: '🍪', name: 'Peanut Butter Biscuit', reaction: 'CRUNCH!! Peanut butter is my absolute favorite!!' },
+      { emoji: '🥓', name: 'Crispy Bacon Treat', reaction: 'ARF ARF!! Bacon unlocked — peak joy!!' },
+    ],
+    Cat: [
+      { emoji: '🐟', name: 'Fresh Salmon Bite', reaction: 'PURRRR!! Fresh Salmon?! Best human ever!!' },
+      { emoji: '🍤', name: 'Crunchy Shrimp Treat', reaction: 'MROW!! Fancy shrimp?! Purring at maximum volume!!' },
+      { emoji: '🌿', name: 'Sparkly Catnip Star', reaction: 'MEOW!! Catnip zoomies incoming!!' },
+      { emoji: '🥫', name: 'Gourmet Tuna Snack', reaction: 'NOM NOM!! Gourmet tuna — I adore you!!' },
+    ],
+  };
+
+  function getTreatsForSpecies(species) {
+    return TREAT_REWARDS[species] || TREAT_REWARDS.Puppy;
+  }
+
+  const ACCESSORY_CATALOG = [
+    { id: 'none', name: 'None', icon: '🚫', asset: null },
+    { id: 'pink-bow', name: 'Pink Bow', icon: '🎀', asset: './assets/accessories/pink-bow.svg' },
+    { id: 'sky-bow', name: 'Polka Bow', icon: '🩵', asset: './assets/accessories/sky-bow.svg' },
+    { id: 'crown', name: 'Royal Crown', icon: '👑', asset: './assets/accessories/crown.svg' },
+    { id: 'party-hat', name: 'Party Hat', icon: '🎉', asset: './assets/accessories/party-hat.svg' },
+    { id: 'top-hat', name: 'Top Hat', icon: '🎩', asset: './assets/accessories/top-hat.svg' },
+    { id: 'flower-crown', name: 'Flower Crown', icon: '🌸', asset: './assets/accessories/flower-crown.svg' },
+    { id: 'wizard-hat', name: 'Wizard Hat', icon: '✨', asset: './assets/accessories/wizard-hat.svg' },
+  ];
+
+  function getAccessoryById(id) {
+    return ACCESSORY_CATALOG.find((acc) => acc.id === id) || ACCESSORY_CATALOG[0];
+  }
+
   ns.EMOTION_STATES = EMOTION_STATES;
   ns.EMOTION_META = EMOTION_META;
   ns.PET_CATALOG = PET_CATALOG;
+  ns.ACCESSORY_CATALOG = ACCESSORY_CATALOG;
+  ns.TREAT_REWARDS = TREAT_REWARDS;
   ns.getPetById = getPetById;
   ns.getPetAssetUrl = getPetAssetUrl;
-})(window.PawPulse);
+  ns.getAccessoryById = getAccessoryById;
+  ns.getTreatsForSpecies = getTreatsForSpecies;
+})(window.MyVirtualPet);

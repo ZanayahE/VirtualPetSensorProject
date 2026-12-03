@@ -8,7 +8,7 @@
  *   Below 20 cm  -> excited
  */
 
-window.PawPulse = window.PawPulse || {};
+window.MyVirtualPet = window.MyVirtualPet || {};
 
 (function (ns) {
   const { EMOTION_STATES } = ns;
@@ -151,4 +151,4 @@ window.PawPulse = window.PawPulse || {};
   }
 
   ns.EmotionEngine = EmotionEngine;
-})(window.PawPulse);
+})(window.MyVirtualPet);

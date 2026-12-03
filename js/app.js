@@ -1,15 +1,18 @@
 (function (ns) {
   const {
     PET_CATALOG,
+    ACCESSORY_CATALOG,
     EMOTION_STATES,
     EMOTION_META,
     getPetById,
     getPetAssetUrl,
+    getAccessoryById,
+    getTreatsForSpecies,
     EmotionEngine,
     Esp32SerialBridge,
   } = ns;
 
-  const STORAGE_KEY = 'pawpulse_pet_prefs_v1';
+  const STORAGE_KEY = 'myvirtualpet_prefs_v1';
   const SENSOR_TIMEOUT_MS = 3000;
   const HEARTBEAT_INTERVAL_MS = 1000;
   const ERROR_MESSAGE = 'Connection Lost - Unable to receive sensor data.';
@@ -23,18 +26,26 @@
       if (raw) {
         const parsed = JSON.parse(raw);
         const pet = getPetById(parsed.petId);
+        const acc = getAccessoryById(parsed.accessoryId);
         return {
           petId: pet.id,
+          accessoryId: acc.id,
           petName:
             typeof parsed.petName === 'string' && parsed.petName.trim()
               ? parsed.petName.trim()
               : pet.defaultName,
+          treatsFed: typeof parsed.treatsFed === 'number' && parsed.treatsFed >= 0 ? parsed.treatsFed : 0,
         };
       }
     } catch {
       // fallback to defaults
     }
-    return { petId: PET_CATALOG[0].id, petName: PET_CATALOG[0].defaultName };
+    return {
+      petId: PET_CATALOG[0].id,
+      accessoryId: 'none',
+      petName: PET_CATALOG[0].defaultName,
+      treatsFed: 0,
+    };
   }
 
   function savePrefs(prefs) {
@@ -52,6 +63,7 @@
   let isEspConnected = false;
   let isDisconnectedError = false;
   let isSimulatedError = false;
+  let isFeedingCooldown = false;
   let lastValidResult = null;
   let watchdogTimer = null;
   let heartbeatTimer = null;
@@ -86,17 +98,28 @@
     customModal: document.getElementById('customModal'),
     closeModalBtn: document.getElementById('closeModalBtn'),
     doneModalBtn: document.getElementById('doneModalBtn'),
+    previewStage: document.getElementById('previewStage'),
     previewImg: document.getElementById('previewImg'),
+    previewAccessoryImg: document.getElementById('previewAccessoryImg'),
     previewName: document.getElementById('previewName'),
     previewTagline: document.getElementById('previewTagline'),
     previewEmotionBtns: Array.from(document.querySelectorAll('[data-preview-state]')),
     petNameInput: document.getElementById('petNameInput'),
     resetNameBtn: document.getElementById('resetNameBtn'),
+    accessoryGrid: document.getElementById('accessoryGrid'),
     petGrid: document.getElementById('petGrid'),
+    petAccessoryImg: document.getElementById('petAccessoryImg'),
     toast: document.getElementById('toast'),
     errorBanner: document.getElementById('errorBanner'),
     reconnectBtn: document.getElementById('reconnectBtn'),
     simErrorBtn: document.getElementById('simErrorBtn'),
+    petStage: document.getElementById('petStage'),
+    feedTreatBtn: document.getElementById('feedTreatBtn'),
+    treatBtnIcon: document.getElementById('treatBtnIcon'),
+    treatBtnLabel: document.getElementById('treatBtnLabel'),
+    treatCountText: document.getElementById('treatCountText'),
+    flyingTreat: document.getElementById('flyingTreat'),
+    treatBurst: document.getElementById('treatBurst'),
   };
 
   // ---------------------------------------------------------
@@ -134,17 +157,32 @@
   // Pet Asset Loading (reads exclusively from pets-config.js)
   // ---------------------------------------------------------
   function loadPetArtwork(petId) {
+    const pet = getPetById(petId);
+    document.body.dataset.species = pet.species;
+
     els.sprites.forEach((img) => {
       const state = img.dataset.state;
       img.src = getPetAssetUrl(petId, state);
       img.alt = `${prefs.petName} — ${EMOTION_META[state]?.label || state}`;
     });
+
+    const acc = getAccessoryById(prefs.accessoryId);
+    if (els.petAccessoryImg) {
+      if (acc.asset) {
+        els.petAccessoryImg.src = acc.asset;
+        els.petAccessoryImg.alt = acc.name;
+        els.petAccessoryImg.hidden = false;
+      } else {
+        els.petAccessoryImg.hidden = true;
+      }
+    }
   }
 
   function applyPetIdentity() {
     els.petNameDisplay.textContent = prefs.petName;
     loadPetArtwork(prefs.petId);
     renderModalPreview();
+    renderAccessoryGrid();
     renderPetGrid();
     // Refresh speech bubble & buzzer label for the new pet's species (e.g. Puppy vs Cat)
     if (lastValidResult && !isDisconnectedError) {
@@ -161,6 +199,95 @@
     const override = base.speciesCopy?.[pet.species];
     return override ? { ...base, ...override } : base;
   }
+
+  // ---------------------------------------------------------
+  // Peak Happiness Reward Treat Logic
+  // ---------------------------------------------------------
+  function renderTreatCounter() {
+    const n = prefs.treatsFed || 0;
+    els.treatCountText.textContent = n === 1 ? '1 treat' : `${n} treats`;
+  }
+
+  function updateTreatButtonState() {
+    if (!els.feedTreatBtn) return;
+
+    if (isDisconnectedError) {
+      els.feedTreatBtn.disabled = true;
+      els.feedTreatBtn.classList.remove('unlocked', 'cooldown');
+      els.treatBtnIcon.textContent = '🔒';
+      els.treatBtnLabel.textContent = 'Sensor Disconnected';
+      return;
+    }
+
+    if (isFeedingCooldown) {
+      els.feedTreatBtn.disabled = true;
+      els.feedTreatBtn.classList.remove('unlocked');
+      els.feedTreatBtn.classList.add('cooldown');
+      els.treatBtnIcon.textContent = '😋';
+      els.treatBtnLabel.textContent = 'Yum! Munching treat...';
+      return;
+    }
+
+    const isPeak = lastValidResult?.state === EMOTION_STATES.EXCITED;
+    els.feedTreatBtn.classList.remove('cooldown');
+
+    if (isPeak) {
+      els.feedTreatBtn.disabled = false;
+      els.feedTreatBtn.classList.add('unlocked');
+      els.treatBtnIcon.textContent = '🎁';
+      els.treatBtnLabel.textContent = 'Feed Mystery Reward!';
+    } else {
+      els.feedTreatBtn.disabled = true;
+      els.feedTreatBtn.classList.remove('unlocked');
+      els.treatBtnIcon.textContent = '🔒';
+      els.treatBtnLabel.textContent = 'Reach 5 ❤️ to Feed Treat';
+    }
+  }
+
+  function feedRewardTreat() {
+    if (isDisconnectedError || isFeedingCooldown) return;
+    if (lastValidResult?.state !== EMOTION_STATES.EXCITED) return;
+
+    const pet = getPetById(prefs.petId);
+    const pool = getTreatsForSpecies(pet.species);
+    const treat = pool[Math.floor(Math.random() * pool.length)];
+
+    isFeedingCooldown = true;
+    prefs.treatsFed = (prefs.treatsFed || 0) + 1;
+    savePrefs(prefs);
+    renderTreatCounter();
+    updateTreatButtonState();
+
+    // Toss the mystery treat up to the pet
+    els.flyingTreat.textContent = treat.emoji;
+    els.flyingTreat.classList.remove('toss');
+    void els.flyingTreat.offsetWidth;
+    els.flyingTreat.classList.add('toss');
+
+    // Tell ESP32 to play a happy reward chime if connected
+    if (serialBridge.connected) {
+      serialBridge.send('TREAT\n');
+    }
+
+    // Trigger munch + celebration burst when treat arrives
+    setTimeout(() => {
+      els.petStage.classList.add('munching');
+      els.treatBurst.textContent = `😋 ${treat.emoji} 💖 ✨`;
+      els.treatBurst.classList.remove('pop');
+      void els.treatBurst.offsetWidth;
+      els.treatBurst.classList.add('pop');
+      els.speechText.textContent = treat.reaction;
+      showToast(`🎁 Fed ${prefs.petName} a ${treat.name}!`);
+    }, 450);
+
+    setTimeout(() => {
+      els.petStage.classList.remove('munching');
+      isFeedingCooldown = false;
+      updateTreatButtonState();
+    }, 2200);
+  }
+
+  els.feedTreatBtn?.addEventListener('click', feedRewardTreat);
 
   function applyEmotionResult(result, { fromSensor = false, forceSpeech = false } = {}) {
     const state = result.state;
@@ -211,6 +338,8 @@
         (state === EMOTION_STATES.EXCITED && cm < 20);
       btn.classList.toggle('active', match);
     });
+
+    updateTreatButtonState();
   }
 
   // ---------------------------------------------------------
@@ -270,6 +399,7 @@
 
     els.espStatusDot.className = 'status-dot error';
     els.simErrorBtn?.classList.add('active');
+    updateTreatButtonState();
 
     // Tell ESP32 to switch LED to red and silence buzzer if link is still writable
     if (serialBridge.connected) {
@@ -292,6 +422,7 @@
     } else {
       els.espStatusDot.className = 'status-dot';
     }
+    updateTreatButtonState();
   }
 
   // ---------------------------------------------------------
@@ -428,6 +559,29 @@
   // ---------------------------------------------------------
   // Customization Modal
   // ---------------------------------------------------------
+  function renderAccessoryGrid() {
+    if (!els.accessoryGrid) return;
+    els.accessoryGrid.innerHTML = '';
+
+    for (const acc of ACCESSORY_CATALOG) {
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = `acc-card ${acc.id === prefs.accessoryId ? 'selected' : ''}`;
+      card.innerHTML = `
+        <div class="acc-thumb">
+          ${acc.asset ? `<img src="${acc.asset}" alt="${acc.name}" />` : `<span>${acc.icon}</span>`}
+        </div>
+        <span class="acc-name">${acc.name}</span>
+      `;
+      card.addEventListener('click', () => {
+        prefs.accessoryId = acc.id;
+        savePrefs(prefs);
+        applyPetIdentity();
+      });
+      els.accessoryGrid.appendChild(card);
+    }
+  }
+
   function renderPetGrid() {
     els.petGrid.innerHTML = '';
 
@@ -482,7 +636,22 @@
 
   function renderModalPreview() {
     const pet = getPetById(prefs.petId);
+    const acc = getAccessoryById(prefs.accessoryId);
+
     els.previewImg.src = getPetAssetUrl(pet.id, previewState);
+    if (els.previewStage) {
+      els.previewStage.dataset.previewEmotion = previewState;
+      els.previewStage.dataset.previewSpecies = pet.species;
+    }
+    if (els.previewAccessoryImg) {
+      if (acc.asset) {
+        els.previewAccessoryImg.src = acc.asset;
+        els.previewAccessoryImg.hidden = false;
+      } else {
+        els.previewAccessoryImg.hidden = true;
+      }
+    }
+
     els.previewName.textContent = prefs.petName;
     els.previewTagline.textContent = pet.tagline;
     els.previewEmotionBtns.forEach((btn) => {
@@ -492,6 +661,7 @@
 
   function openModal(focusName = false) {
     els.petNameInput.value = prefs.petName;
+    renderAccessoryGrid();
     renderPetGrid();
     renderModalPreview();
     els.customModal.hidden = false;
@@ -560,8 +730,9 @@
   // Boot
   // ---------------------------------------------------------
   initHearts();
+  renderTreatCounter();
   applyPetIdentity();
   const initialResult = engine.setSimulatedDistance(65);
   lastValidResult = initialResult;
   applyEmotionResult(initialResult, { fromSensor: false });
-})(window.PawPulse);
+})(window.MyVirtualPet);

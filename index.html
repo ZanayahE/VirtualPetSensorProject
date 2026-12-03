@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PawPulse — Interactive Digital Pet</title>
+  <title>MyVirtualPet — Interactive Digital Pet</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" />
@@ -24,7 +24,7 @@
   <header class="topbar">
     <div class="brand">
       <span class="brand-icon" aria-hidden="true">🐾</span>
-      <span class="brand-name">PawPulse</span>
+      <span class="brand-name">MyVirtualPet</span>
     </div>
 
     <div class="topbar-actions">
@@ -69,6 +69,18 @@
         <div class="hearts-row" id="heartsRow" role="img" aria-label="1 out of 5 hearts"></div>
         <span class="happiness-caption" id="happinessCaption">Dreaming softly</span>
       </div>
+
+      <!-- Peak Happiness Reward Treat Bar -->
+      <div class="reward-row">
+        <button id="feedTreatBtn" class="btn-treat" type="button" disabled title="Reach 5 hearts (Peak Happiness) to unlock a mystery treat!">
+          <span class="treat-btn-icon" id="treatBtnIcon">🔒</span>
+          <span id="treatBtnLabel">Reach 5 ❤️ to Feed Treat</span>
+        </button>
+        <div class="treat-counter" id="treatCounter" title="Total reward treats fed">
+          <span>🎁</span>
+          <span id="treatCountText">0 treats</span>
+        </div>
+      </div>
     </section>
 
     <!-- Animated Pet Stage -->
@@ -89,11 +101,14 @@
 
       <!-- Pet Character Container (works with any image file from pets-config.js) -->
       <div class="pet-stage" id="petStage">
+        <div class="flying-treat" id="flyingTreat" aria-hidden="true"></div>
+        <div class="treat-burst" id="treatBurst" aria-hidden="true"></div>
         <div class="pet-motion" id="petMotion">
           <img class="pet-sprite" data-state="sleeping" alt="Sleeping pet" />
           <img class="pet-sprite" data-state="waking" alt="Waking pet" />
           <img class="pet-sprite" data-state="happy" alt="Happy pet" />
           <img class="pet-sprite" data-state="excited" alt="Super excited pet" />
+          <img class="pet-accessory" id="petAccessoryImg" alt="" hidden />
         </div>
         <div class="pet-shadow" aria-hidden="true"></div>
       </div>
@@ -153,8 +168,9 @@
 
       <!-- Live Preview inside Modal -->
       <div class="preview-box">
-        <div class="preview-stage">
+        <div class="preview-stage" id="previewStage" data-preview-emotion="happy">
           <img id="previewImg" src="" alt="Selected pet preview" />
+          <img id="previewAccessoryImg" class="preview-accessory" src="" alt="" hidden />
         </div>
         <div class="preview-info">
           <div class="preview-name" id="previewName">Biscuit</div>
@@ -175,6 +191,12 @@
           <input id="petNameInput" type="text" maxlength="20" placeholder="Give your puppy a name..." autocomplete="off" />
           <button id="resetNameBtn" class="btn-subtle" type="button">Reset</button>
         </div>
+      </div>
+
+      <!-- Accessory Picker (Bows, Hats, Crowns) -->
+      <div class="form-group">
+        <label>Accessories (Bows &amp; Hats)</label>
+        <div class="accessory-grid" id="accessoryGrid"></div>
       </div>
 
       <!-- Character Picker -->
