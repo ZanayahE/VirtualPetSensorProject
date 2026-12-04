@@ -25,7 +25,11 @@
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
-        const pet = getPetById(parsed.petId);
+        const treatsFed = typeof parsed.treatsFed === 'number' && parsed.treatsFed >= 0 ? parsed.treatsFed : 0;
+        let pet = getPetById(parsed.petId);
+        if (pet.unlockAtTreats && treatsFed < pet.unlockAtTreats) {
+          pet = PET_CATALOG[0];
+        }
         const acc = getAccessoryById(parsed.accessoryId);
         return {
           petId: pet.id,
@@ -34,8 +38,9 @@
             typeof parsed.petName === 'string' && parsed.petName.trim()
               ? parsed.petName.trim()
               : pet.defaultName,
-          treatsFed: typeof parsed.treatsFed === 'number' && parsed.treatsFed >= 0 ? parsed.treatsFed : 0,
+          treatsFed,
           trailHidden: Boolean(parsed.trailHidden),
+          unicornUnlockCelebrated: Boolean(parsed.unicornUnlockCelebrated),
         };
       }
     } catch {
@@ -47,6 +52,7 @@
       petName: PET_CATALOG[0].defaultName,
       treatsFed: 0,
       trailHidden: false,
+      unicornUnlockCelebrated: false,
     };
   }
 
@@ -130,6 +136,11 @@
     clearTrailBtn: document.getElementById('clearTrailBtn'),
     closeTrailBtn: document.getElementById('closeTrailBtn'),
     openTrailBtn: document.getElementById('openTrailBtn'),
+    particles: Array.from(document.querySelectorAll('.particle')),
+    confettiLayer: document.getElementById('confettiLayer'),
+    unlockModal: document.getElementById('unlockModal'),
+    equipUnicornBtn: document.getElementById('equipUnicornBtn'),
+    closeUnlockBtn: document.getElementById('closeUnlockBtn'),
   };
 
   // ---------------------------------------------------------
@@ -166,10 +177,23 @@
   // ---------------------------------------------------------
   // Pet Asset Loading (reads exclusively from pets-config.js)
   // ---------------------------------------------------------
+  function isPetUnlocked(pet) {
+    return !pet.unlockAtTreats || (prefs.treatsFed || 0) >= pet.unlockAtTreats;
+  }
+
   function loadPetArtwork(petId) {
     const pet = getPetById(petId);
     document.body.dataset.species = pet.species;
     document.body.dataset.pet = pet.id;
+
+    // Swap ambient celebration emojis for Unicorn vs Puppy/Cat
+    const emojiSet =
+      pet.species === 'Unicorn'
+        ? ['🌈', '✨', '🦄', '💫', '🌟']
+        : ['💛', '✨', '💚', '⭐', '💖'];
+    els.particles.forEach((span, idx) => {
+      span.textContent = emojiSet[idx % emojiSet.length];
+    });
 
     els.sprites.forEach((img) => {
       const state = img.dataset.state;
@@ -216,6 +240,7 @@
   // ---------------------------------------------------------
   function getPetEmoji(state) {
     const pet = getPetById(prefs.petId);
+    if (pet.species === 'Unicorn') return '🦄';
     if (pet.species === 'Cat') {
       return state === EMOTION_STATES.EXCITED ? '😼' : '🐱';
     }
@@ -314,9 +339,67 @@
   // ---------------------------------------------------------
   // Peak Happiness Reward Treat Logic
   // ---------------------------------------------------------
+  function launchConfetti() {
+    if (!els.confettiLayer) return;
+    els.confettiLayer.innerHTML = '';
+    const colors = ['#f472b6', '#a855f7', '#fbbf24', '#38bdf8', '#34d399', '#fb7185'];
+    for (let i = 0; i < 80; i++) {
+      const piece = document.createElement('span');
+      piece.className = 'confetti-piece';
+      piece.style.left = `${Math.random() * 100}%`;
+      piece.style.background = colors[i % colors.length];
+      piece.style.setProperty('--dur', `${2.2 + Math.random() * 1.6}s`);
+      piece.style.setProperty('--delay', `${Math.random() * 0.55}s`);
+      piece.style.setProperty('--drift', `${(Math.random() - 0.5) * 220}px`);
+      piece.style.setProperty('--spin', `${360 + Math.round(Math.random() * 720)}deg`);
+      els.confettiLayer.appendChild(piece);
+    }
+    setTimeout(() => {
+      if (els.confettiLayer) els.confettiLayer.innerHTML = '';
+    }, 4500);
+  }
+
+  function openUnlockCelebration() {
+    launchConfetti();
+    if (els.unlockModal) {
+      els.unlockModal.hidden = false;
+    }
+    pushTrail('🦄 STARLIGHT UNLOCKED!', '10 🎁', `unlock:${Date.now()}`);
+  }
+
+  function closeUnlockCelebration() {
+    if (els.unlockModal) {
+      els.unlockModal.hidden = true;
+    }
+  }
+
+  els.closeUnlockBtn?.addEventListener('click', closeUnlockCelebration);
+  els.unlockModal?.addEventListener('click', (e) => {
+    if (e.target === els.unlockModal) closeUnlockCelebration();
+  });
+
+  els.equipUnicornBtn?.addEventListener('click', () => {
+    const prevPet = getPetById(prefs.petId);
+    const unicorn = getPetById('starlight');
+    prefs.petId = unicorn.id;
+    if (!prefs.petName || prefs.petName === prevPet.defaultName) {
+      prefs.petName = unicorn.defaultName;
+    }
+    savePrefs(prefs);
+    applyPetIdentity();
+    closeUnlockCelebration();
+    launchConfetti();
+    showToast('🦄 Starlight the Unicorn is now your active pet!');
+  });
+
   function renderTreatCounter() {
     const n = prefs.treatsFed || 0;
-    els.treatCountText.textContent = n === 1 ? '1 treat' : `${n} treats`;
+    const unicorn = getPetById('starlight');
+    if (unicorn.unlockAtTreats && n < unicorn.unlockAtTreats) {
+      els.treatCountText.textContent = `${n} / ${unicorn.unlockAtTreats} treats 🦄`;
+    } else {
+      els.treatCountText.textContent = n === 1 ? '1 treat' : `${n} treats`;
+    }
   }
 
   function updateTreatButtonState() {
@@ -365,8 +448,14 @@
 
     isFeedingCooldown = true;
     prefs.treatsFed = (prefs.treatsFed || 0) + 1;
+    const justUnlockedUnicorn =
+      !prefs.unicornUnlockCelebrated && prefs.treatsFed >= (getPetById('starlight').unlockAtTreats || 10);
+    if (justUnlockedUnicorn) {
+      prefs.unicornUnlockCelebrated = true;
+    }
     savePrefs(prefs);
     renderTreatCounter();
+    renderPetGrid();
     updateTreatButtonState();
 
     // Toss the mystery treat up to the pet
@@ -389,7 +478,11 @@
       els.treatBurst.classList.add('pop');
       els.speechText.textContent = treat.reaction;
       pushTrail(`${treat.emoji} fed ${treat.name}!`, '❤️ MAX', `treat:${Date.now()}`);
-      showToast(`🎁 Fed ${prefs.petName} a ${treat.name}!`);
+      if (justUnlockedUnicorn) {
+        setTimeout(() => openUnlockCelebration(), 450);
+      } else {
+        showToast(`🎁 Fed ${prefs.petName} a ${treat.name}!`);
+      }
     }, 450);
 
     setTimeout(() => {
@@ -726,24 +819,38 @@
       grid.className = 'pet-category-grid';
 
       for (const pet of group.pets) {
+        const unlocked = isPetUnlocked(pet);
         const card = document.createElement('button');
         card.type = 'button';
-        card.className = `pet-card ${pet.id === prefs.petId ? 'selected' : ''}`;
-        card.innerHTML = `
-          <img src="${getPetAssetUrl(pet.id, EMOTION_STATES.HAPPY)}" alt="${pet.defaultName}" />
-          <span class="pet-card-name">${pet.defaultName}</span>
-          <span class="pet-card-species">${pet.species}</span>
-        `;
-        card.addEventListener('click', () => {
-          const prevPet = getPetById(prefs.petId);
-          prefs.petId = pet.id;
-          if (!prefs.petName || prefs.petName === prevPet.defaultName) {
-            prefs.petName = pet.defaultName;
-            els.petNameInput.value = prefs.petName;
-          }
-          savePrefs(prefs);
-          applyPetIdentity();
-        });
+        card.className = `pet-card ${pet.id === prefs.petId ? 'selected' : ''} ${unlocked ? '' : 'locked'}`;
+        if (unlocked) {
+          card.innerHTML = `
+            <img src="${getPetAssetUrl(pet.id, EMOTION_STATES.HAPPY)}" alt="${pet.defaultName}" />
+            <span class="pet-card-name">${pet.defaultName}</span>
+            <span class="pet-card-species">${pet.species}</span>
+          `;
+          card.addEventListener('click', () => {
+            const prevPet = getPetById(prefs.petId);
+            prefs.petId = pet.id;
+            if (!prefs.petName || prefs.petName === prevPet.defaultName) {
+              prefs.petName = pet.defaultName;
+              els.petNameInput.value = prefs.petName;
+            }
+            savePrefs(prefs);
+            applyPetIdentity();
+          });
+        } else {
+          const fed = prefs.treatsFed || 0;
+          const needed = Math.max(0, pet.unlockAtTreats - fed);
+          card.innerHTML = `
+            <img src="${getPetAssetUrl(pet.id, EMOTION_STATES.HAPPY)}" alt="Mystery locked pet" />
+            <span class="pet-card-name">🔒 ???</span>
+            <span class="pet-lock-pill">${fed} / ${pet.unlockAtTreats} treats</span>
+          `;
+          card.addEventListener('click', () => {
+            showToast(`🔒 Feed ${needed} more Peak Happiness treat${needed === 1 ? '' : 's'} to unlock this mythical pet!`);
+          });
+        }
         grid.appendChild(card);
       }
 

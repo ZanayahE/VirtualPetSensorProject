@@ -45,6 +45,14 @@ window.MyVirtualPet = window.MyVirtualPet || {};
           ],
           leavingMessage: 'Aw, bye for now... curling back into a cozy loaf.',
         },
+        Unicorn: {
+          messages: [
+            'Floating on a starlight cloud... zzz.',
+            'Horn glowing softly in dreamland.',
+            'Dreaming of pastel rainbows...',
+          ],
+          leavingMessage: 'Drifting back onto a dreamy cloud...',
+        },
       },
     },
     waking: {
@@ -68,6 +76,14 @@ window.MyVirtualPet = window.MyVirtualPet || {};
             'Big stretch... waking up to say hi!',
           ],
           leavingMessage: 'Hey, where are you going, human?',
+        },
+        Unicorn: {
+          messages: [
+            'Ooh! My horn is shimmering — someone is near!',
+            'Waking from a stardust nap to greet you!',
+            'Ears perking up — magic is in the air!',
+          ],
+          leavingMessage: 'Wait, taking your magic away so soon?',
         },
       },
     },
@@ -94,6 +110,15 @@ window.MyVirtualPet = window.MyVirtualPet || {};
           ],
           leavingMessage: 'Wait, come back! I still want chin scratches!',
         },
+        Unicorn: {
+          buzzerLabel: 'Magical Shimmer',
+          messages: [
+            'Prancing on rainbows! So happy you came closer!',
+            'Sparkles everywhere — step a little closer!',
+            'Rainbow tail swishing with pure magic!',
+          ],
+          leavingMessage: 'Come back soon for more sparkles!',
+        },
       },
     },
     excited: {
@@ -118,6 +143,15 @@ window.MyVirtualPet = window.MyVirtualPet || {};
             'Maximum purring overdrive!!',
           ],
           leavingMessage: 'Mrow! Don’t go too far!',
+        },
+        Unicorn: {
+          buzzerLabel: 'Sparkle Chime!',
+          messages: [
+            'RAINBOW MAGIC OVERDRIVE!! Peak sparkle unlocked!!',
+            'Leaping through stardust — you are right here!!',
+            'Maximum unicorn magic activated!! ✨🌈',
+          ],
+          leavingMessage: 'Keep shining! Don’t wander far!',
         },
       },
     },
@@ -221,6 +255,23 @@ window.MyVirtualPet = window.MyVirtualPet || {};
         excited: './assets/pets/clover/excited.png',
       },
     },
+    {
+      id: 'starlight',
+      species: 'Unicorn',
+      category: 'Secret Mythical Pet',
+      categoryIcon: '🦄',
+      unlockAtTreats: 10,
+      defaultName: 'Starlight',
+      tagline: 'Magical rainbow unicorn unlocked at 10 treats!',
+      accentColor: '#a855f7',
+      badgeColor: '#f3e8ff',
+      assets: {
+        sleeping: './assets/pets/starlight/sleeping.png',
+        waking: './assets/pets/starlight/waking.png',
+        happy: './assets/pets/starlight/happy.png',
+        excited: './assets/pets/starlight/excited.png',
+      },
+    },
   ];
 
   function getPetById(id) {
@@ -244,6 +295,12 @@ window.MyVirtualPet = window.MyVirtualPet || {};
       { emoji: '🍤', name: 'Crunchy Shrimp Treat', reaction: 'MROW!! Fancy shrimp?! Purring at maximum volume!!' },
       { emoji: '🌿', name: 'Sparkly Catnip Star', reaction: 'MEOW!! Catnip zoomies incoming!!' },
       { emoji: '🥫', name: 'Gourmet Tuna Snack', reaction: 'NOM NOM!! Gourmet tuna — I adore you!!' },
+    ],
+    Unicorn: [
+      { emoji: '🌈', name: 'Rainbow Sugar Cube', reaction: 'SPARKLE CRUNCH!! Rainbow sugar magic!!' },
+      { emoji: '⭐', name: 'Starlight Apple', reaction: 'SHIMMER!! A golden Starlight Apple?! Magical!!' },
+      { emoji: '🧁', name: 'Cloudberry Cupcake', reaction: 'YUM!! Floating on cloud nine right now!!' },
+      { emoji: '💎', name: 'Crystal Berry', reaction: 'TWINKLE!! Pure enchanted sweetness!!' },
     ],
   };
 

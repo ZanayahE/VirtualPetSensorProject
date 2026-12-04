@@ -12,6 +12,7 @@
 <body data-emotion="sleeping">
   <!-- Ambient dynamic background layers -->
   <div class="sky-backdrop" aria-hidden="true">
+    <div class="rainbow-arc"></div>
     <div class="celestial moon"></div>
     <div class="celestial sun"></div>
     <div class="stars"></div>
@@ -230,6 +231,26 @@
       <div class="modal-footer">
         <span class="save-hint">💾 Saved automatically in your browser</span>
         <button id="doneModalBtn" class="btn btn-primary" type="button">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mythical Pet Unlocked Celebration Popup + Confetti -->
+  <div class="confetti-layer" id="confettiLayer" aria-hidden="true"></div>
+
+  <div class="modal-backdrop unlock-backdrop" id="unlockModal" hidden>
+    <div class="unlock-card" role="dialog" aria-modal="true" aria-labelledby="unlockModalTitle">
+      <div class="unlock-badge">🎉 MYTHICAL REWARD UNLOCKED!</div>
+      <div class="unlock-pet-showcase">
+        <img id="unlockPetImg" src="./assets/pets/starlight/excited.png" alt="Starlight the Unicorn" />
+      </div>
+      <h2 id="unlockModalTitle">You Unlocked Starlight! 🦄</h2>
+      <p class="unlock-desc">
+        You fed <strong>10 Peak Happiness treats</strong>! Starlight the Unicorn has joined your sanctuary with an enchanted rainbow realm and magical levitating animations!
+      </p>
+      <div class="unlock-actions">
+        <button id="equipUnicornBtn" class="btn btn-unicorn" type="button">✨ Switch to Starlight!</button>
+        <button id="closeUnlockBtn" class="btn-subtle" type="button">Keep Current Pet</button>
       </div>
     </div>
   </div>
